@@ -14,6 +14,13 @@ class CoffeHouseSerializer(serializers.ModelSerializer):
         model = CoffeHouse
         fields = ['id', 'name', 'group']
 
+
+class CoffeCreateHouseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CoffeHouse
+        fields = ['id', 'name', 'group']
+
+
 class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
