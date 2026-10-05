@@ -14,12 +14,15 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
+from tutorial import settings
 
 from coffehouse.api import CoffeHouseViewSet, CategoryViewSet, OrderViewSet, OrderItemViewSet
 from coffehouse import views
+from django.conf import settings
 
 router = DefaultRouter()
 router.register('coffehouse', CoffeHouseViewSet, basename='coffehouse')
@@ -31,4 +34,4 @@ urlpatterns = [
     path('', views.ShowCoffeHouseView.as_view()),
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

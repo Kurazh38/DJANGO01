@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from coffehouse.models import Category, CoffeHouse, Order, OrderItem
+from coffehouse.models import Category, CoffeHouse, Order, OrderItem, Profile   
 
 # Register your models here.
 @admin.register(CoffeHouse)
@@ -18,3 +18,8 @@ class OrderAdmin(admin.ModelAdmin):
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
     list_display = ["id", "order__id", "product__name", "quantity"]
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
