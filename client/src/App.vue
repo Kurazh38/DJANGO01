@@ -29,10 +29,10 @@
                 <router-link class="nav-link" to="/category"> Категории </router-link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/"> Заказ </router-link>
+                <router-link class="nav-link" to="/orders"> Заказы </router-link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/"> Детали Заказа </router-link>
+                <router-link class="nav-link" to="/orderItems"> Детали Заказа </router-link>
               </li>
             </ul>
           </div>
