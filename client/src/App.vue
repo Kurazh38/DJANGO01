@@ -20,7 +20,7 @@
             <span class="navbar-toggler-icon"></span>
           </button>
 
-          <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
             <ul class="navbar-nav">
               <li class="nav-item">
                 <router-link class="nav-link" to="/"> Продукты </router-link>
@@ -33,6 +33,17 @@
               </li>
               <li class="nav-item">
                 <router-link class="nav-link" to="/orderItems"> Детали Заказа </router-link>
+              </li>
+            </ul>
+
+            <ul class="navbar-nav">
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Пользователь
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="/admin">Админка</a></li>
+                </ul>
               </li>
             </ul>
           </div>

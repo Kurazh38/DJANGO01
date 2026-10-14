@@ -1,11 +1,186 @@
 <script setup>
+import { ref, onBeforeMount } from 'vue';
+import axios from 'axios';
+import Cookies from 'js-cookie';
 
+onBeforeMount(() => {
+  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get('csrftoken');
+});
+
+const orderItems = ref([]);
+const orders = ref([]);
+const products = ref([]);
+
+const itemToAdd = ref({ order: null, product: null, quantity: 1 });
+const itemToEdit = ref({});
+
+async function fetchOrderItems() {
+  const r = await axios.get('/api/orderitem/');
+  orderItems.value = r.data;
+}
+
+async function fetchOrders() {
+  const r = await axios.get('/api/order/');
+  orders.value = r.data;
+}
+
+async function fetchProducts() {
+  const r = await axios.get('/api/coffehouse/');
+  products.value = r.data;
+}
+
+onBeforeMount(async () => {
+  await fetchOrderItems();
+  await fetchOrders();
+  await fetchProducts();
+});
+
+async function onItemAdd() {
+  await axios.post('/api/orderitem/', itemToAdd.value);
+  itemToAdd.value = { order: null, product: null, quantity: 1 };
+  await fetchOrderItems();
+}
+
+async function onRemoveClick(item) {
+  await axios.delete(`/api/orderitem/${item.id}/`);
+  await fetchOrderItems();
+}
+
+function onItemEditClick(item) {
+  itemToEdit.value = {
+    ...item,
+    order: item.order?.id ?? item.order,
+    product: item.product?.id ?? item.product,
+  };
+}
+
+async function onUpdateItem() {
+  await axios.put(`/api/orderitem/${itemToEdit.value.id}/`, {
+    order: itemToEdit.value.order,
+    product: itemToEdit.value.product,
+    quantity: itemToEdit.value.quantity,
+  });
+  await fetchOrderItems();
+}
 </script>
 
 <template>
- А тут детали заказиков
+
+  <div class="modal fade" id="editOrderItemModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5">Редактировать позицию чека</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-12">
+              <div class="form-floating">
+                <select class="form-select" v-model="itemToEdit.order" required>
+                  <option :value="o.id" v-for="o in orders">
+                    Заказ №{{ o.id }} ({{ o.name }})
+                  </option>
+                </select>
+                <label>Заказ</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-floating">
+                <select class="form-select" v-model="itemToEdit.product" required>
+                  <option :value="p.id" v-for="p in products">
+                    {{ p.name }}
+                  </option>
+                </select>
+                <label>Продукт</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-floating">
+                <input type="number" min="1" class="form-control" v-model="itemToEdit.quantity" required />
+                <label>Количество</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="onUpdateItem">
+            Сохранить
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-2">
+
+    <form @submit.prevent="onItemAdd">
+      <div class="row g-2">
+        <div class="col">
+          <div class="form-floating">
+            <select class="form-select" v-model="itemToAdd.order" required>
+              <option :value="o.id" v-for="o in orders">
+                Заказ №{{ o.id }} ({{ o.name }})
+              </option>
+            </select>
+            <label>Заказ</label>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-floating">
+            <select class="form-select" v-model="itemToAdd.product" required>
+              <option :value="p.id" v-for="p in products">
+                {{ p.name }}
+              </option>
+            </select>
+            <label>Продукт</label>
+          </div>
+        </div>
+        <div class="col-auto">
+          <div class="form-floating">
+            <input type="number" min="1" class="form-control" v-model="itemToAdd.quantity" required />
+            <label>Кол-во</label>
+          </div>
+        </div>
+        <div class="col-auto align-self-center">
+          <button class="btn btn-primary">Добавить</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="mt-3">
+      <div v-for="item in orderItems" class="order-detail-item">
+        <b>Заказ №{{ item.order?.id ?? item.order }}</b>
+        <b>{{ item.product?.name ?? ('ID: ' + item.product) }}</b>
+        <b>{{ item.quantity }} шт.</b>
+
+        <button
+          class="btn btn-success"
+          @click="onItemEditClick(item)"
+          data-bs-toggle="modal"
+          data-bs-target="#editOrderItemModal"
+        >
+          <i class="bi bi-pen-fill"></i>
+        </button>
+
+        <button class="btn btn-danger" @click="onRemoveClick(item)">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
-<style>
-
+<style scoped>
+.order-detail-item {
+  padding: 0.5rem;
+  margin: 0.5rem 0;
+  border: 1px solid silver;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+}
 </style>

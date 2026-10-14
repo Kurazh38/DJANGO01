@@ -162,7 +162,7 @@ async function onUpdateOrder() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr 9fr 8fr auto auto auto;
+  grid-template-columns: 1fr 11fr 14fr auto auto auto;
   align-content: center;
   align-items: center; 
   gap: 16px;
