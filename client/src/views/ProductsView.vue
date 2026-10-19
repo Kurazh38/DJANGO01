@@ -13,6 +13,12 @@ const loading = ref(false);
 const productToAdd = ref({});
 const productToEdit = ref({});
 
+const productPictureRef = ref({});
+const productAddImageUrl = ref({});
+const editProductPictureRef = ref({});
+const productEditImageUrl = ref({});
+const imageToView = ref({});
+
 const category = ref([]);
 
 async function fetchCategory() {
@@ -28,18 +34,23 @@ async function fetchProducts() {
     loading.value = false;
 }
 
-async function onLoadClick() {
-    await fetchProducts();
-}
-
 onBeforeMount(async () => {
     await fetchProducts();
     await fetchCategory();
 })
 
 async function onProductAdd() {
-  await axios.post("/api/coffehouse/", {
-    ...productToAdd.value,
+  const formData = new FormData();
+
+  formData.append('image', productPictureRef.value.files[0]);
+
+  formData.set('name', productToAdd.value.name)
+  formData.set('group', productToAdd.value.group)
+
+  await axios.post("/api/coffehouse/", formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
   });
   await fetchProducts();
 }
@@ -53,23 +64,58 @@ async function onProductEditClick(product) {
   productToEdit.value = { ...product,
     group: product.group?.id ?? null,
   };
+  productEditImageUrl.value = product.image;
 }
 
 async function onUpdateProduct() {
-  await axios.put(`/api/coffehouse/${productToEdit.value.id}/`, {
-    name: productToEdit.value.name,
-    group: productToEdit.value.group,
+  
+  const formData = new FormData();
+
+  if (editProductPictureRef.value?.files?.[0]) {
+    formData.append('image', editProductPictureRef.value.files[0]);
+  }
+
+  formData.set('name', productToEdit.value.name);
+  formData.set('group', productToEdit.value.group);
+
+  await axios.put(`/api/coffehouse/${productToEdit.value.id}/`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
   });
   await fetchProducts();
+}
+
+async function productsAddPictureChange() {
+  productAddImageUrl.value = URL.createObjectURL(productPictureRef.value.files[0])
+}
+
+async function productsEditPictureChange() {
+  productEditImageUrl.value = URL.createObjectURL(editProductPictureRef.value.files[0])
 }
 
 </script>
 
 <template>
 
+<div class="modal fade" id="imageViewerModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Картинка</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img :src="imageToView" class="img-fluid" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="editProductModal" tabindex="-1">
     <div class="modal-dialog">
       <div class="modal-content">
+
         <div class="modal-header">
           <h1 class="modal-title fs-5" id="exampleModalLabel">
             редактировать
@@ -81,9 +127,10 @@ async function onUpdateProduct() {
             aria-label="Close"
           ></button>
         </div>
+
         <div class="modal-body">
-          <div class="row">
-            <div class="col">
+          <div class="row g-2">
+            <div class="col-12">
               <div class="form-floating">
                 <input
                   type="text"
@@ -93,7 +140,8 @@ async function onUpdateProduct() {
                 <label for="floatingInput">Название</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="col-12">
               <div class="form-floating">
                 <select class="form-select" v-model="productToEdit.group">
                   <option :value="g.id" v-for="g in category">
@@ -103,6 +151,14 @@ async function onUpdateProduct() {
                 <label for="floatingInput">Категория</label>
               </div>
             </div>
+
+            <div class="col-12 mt-2">
+              <div class="d-flex align-items-center gap-2">
+                  <input class="form-control" type="file" ref="editProductPictureRef" @change="productsEditPictureChange">
+                  <img :src="productEditImageUrl" style="max-height: 60px;" alt="">
+              </div>
+            </div>
+
           </div>
         </div>
         <div class="modal-footer">
@@ -141,6 +197,10 @@ async function onUpdateProduct() {
           <label for="floatingInput">Название</label>
         </div>
       </div>
+      <div class="col-auto d-flex align-items-center gap-2">
+          <input class="form-control" type="file" ref="productPictureRef" @change="productsAddPictureChange">
+          <img :src="productAddImageUrl" style="max-height: 60px;" alt="">
+      </div>
       <div class="col-auto">
           <!-- А ТУТ ПОДКЛЮЧИЛ К select -->
         <div class="form-floating">
@@ -160,7 +220,11 @@ async function onUpdateProduct() {
 
   <div>
     <div v-for="item in products" class="product-item">
-      <b>{{ item.name }}</b> <b>{{ item.group.name }}</b>
+      <b>{{ item.name }}</b> 
+      <b>{{ item.group.name }}</b>
+      <div v-show="item.image">
+        <img :src="item.image" style="max-height: 60px;" alt="" data-bs-toggle="modal" data-bs-target="#imageViewerModal" @click="imageToView = item.image">
+      </div>
       
       <button
         class="btn btn-success"
@@ -187,7 +251,7 @@ async function onUpdateProduct() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr auto auto auto auto;
   align-content: center;
   align-items: center; 
   gap: 16px;

@@ -23,6 +23,7 @@ def on_user_create(sender, instance, created, *args, **kwargs):
 
 class Category(models.Model):
     name = models.TextField("Название")
+    image = models.ImageField("Картинка", null=True, upload_to="categories")
 
     class Meta:
         verbose_name = "Категория"
