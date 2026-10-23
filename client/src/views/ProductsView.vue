@@ -10,6 +10,7 @@ onBeforeMount(() => {
 
 const products = ref([]);
 const loading = ref(false);
+
 const productToAdd = ref({});
 const productToEdit = ref({});
 
@@ -17,7 +18,8 @@ const productPictureRef = ref({});
 const productAddImageUrl = ref({});
 const editProductPictureRef = ref({});
 const productEditImageUrl = ref({});
-const imageToView = ref({});
+
+const albumToView = ref([]);
 
 const category = ref([]);
 
@@ -39,19 +41,47 @@ onBeforeMount(async () => {
     await fetchCategory();
 })
 
+function openCarousel(item) {
+  const images = [];
+  if (item.image) {
+    images.push({ id: 'main', image: item.image });
+  }
+  if (item.pictures && item.pictures.length > 0) {
+    images.push(...item.pictures);
+  }
+  albumToView.value = images;
+}
+
 async function onProductAdd() {
   const formData = new FormData();
+  const files = productPictureRef.value?.files || [];
 
-  formData.append('image', productPictureRef.value.files[0]);
+  formData.set('name', productToAdd.value.name);
+  formData.set('group', productToAdd.value.group);
+  if (files.length > 0) {
+    formData.append('image', files[0]);
+  }
 
-  formData.set('name', productToAdd.value.name)
-  formData.set('group', productToAdd.value.group)
-
-  await axios.post("/api/coffehouse/", formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+  const response = await axios.post("/api/coffehouse/", formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
   });
+  const newProductId = response.data.id;
+
+  if (files.length > 1) {
+    const pictureIds = [];
+    for (let i = 1; i < files.length; i++) {
+      const picData = new FormData();
+      picData.append('image', files[i]);
+      const picRes = await axios.post('/api/picture/', picData);
+      pictureIds.push(picRes.data.id);
+    }
+
+    await axios.patch(`/api/coffehouse/${newProductId}/`, { pictures: pictureIds });
+  }
+
+  productToAdd.value.name = '';
+  if (productPictureRef.value) productPictureRef.value.value = '';
+  productAddImageUrl.value = '';
   await fetchProducts();
 }
 
@@ -68,45 +98,77 @@ async function onProductEditClick(product) {
 }
 
 async function onUpdateProduct() {
-  
   const formData = new FormData();
-
-  if (editProductPictureRef.value?.files?.[0]) {
-    formData.append('image', editProductPictureRef.value.files[0]);
-  }
+  const files = editProductPictureRef.value?.files || []; 
 
   formData.set('name', productToEdit.value.name);
   formData.set('group', productToEdit.value.group);
+  if (files.length > 0) {
+    formData.append('image', files[0]);
+  }
 
-  await axios.put(`/api/coffehouse/${productToEdit.value.id}/`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+  await axios.patch(`/api/coffehouse/${productToEdit.value.id}/`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
   });
+
+  if (files.length > 0) {
+    const pictureIds = [];
+    for (let i = 1; i < files.length; i++) {
+      const picData = new FormData();
+      picData.append('image', files[i]);
+      const picRes = await axios.post('/api/picture/', picData);
+      pictureIds.push(picRes.data.id); 
+    }
+
+    await axios.patch(`/api/coffehouse/${productToEdit.value.id}/`, { pictures: pictureIds });
+  }
+
+  if (editProductPictureRef.value) editProductPictureRef.value.value = '';
   await fetchProducts();
 }
 
-async function productsAddPictureChange() {
-  productAddImageUrl.value = URL.createObjectURL(productPictureRef.value.files[0])
+function productsAddPictureChange() {
+  const files = productPictureRef.value?.files;
+  if (files && files.length > 0) {
+    productAddImageUrl.value = URL.createObjectURL(files[0]);
+  }
 }
 
-async function productsEditPictureChange() {
-  productEditImageUrl.value = URL.createObjectURL(editProductPictureRef.value.files[0])
+function productsEditPictureChange() {
+  const files = editProductPictureRef.value?.files;
+  if (files && files.length > 0) {
+    productEditImageUrl.value = URL.createObjectURL(files[0]);
+  }
 }
 
 </script>
 
 <template>
 
-<div class="modal fade" id="imageViewerModal">
+<div class="modal fade" id="carouselModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Картинка</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body text-center">
-        <img :src="imageToView" class="img-fluid" alt="">
+    <div class="modal-content overflow-hidden">
+      <div class="modal-body p-0">
+        
+        <div id="simpleCarousel" class="carousel slide" :key="albumToView[0]?.image">
+          
+          <div class="carousel-inner">
+            <div class="carousel-item" v-for="(pic, index) in albumToView" :key="index" :class="{ active: index === 0 }">
+              <img :src="pic.image" class="d-block w-100" alt="">
+            </div>
+          </div>
+          
+          <div v-if="albumToView.length > 1">
+            <button class="carousel-control-prev" type="button" data-bs-target="#simpleCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#simpleCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          
+        </div>
+
       </div>
     </div>
   </div>
@@ -154,9 +216,10 @@ async function productsEditPictureChange() {
 
             <div class="col-12 mt-2">
               <div class="d-flex align-items-center gap-2">
-                  <input class="form-control" type="file" ref="editProductPictureRef" @change="productsEditPictureChange">
+                  <input class="form-control" type="file" multiple ref="editProductPictureRef" @change="productsEditPictureChange">
                   <img :src="productEditImageUrl" style="max-height: 60px;" alt="">
               </div>
+              <small class="text-muted" style="font-size: 12px;">Первое фото станет главным, остальные добавятся в альбом</small>
             </div>
 
           </div>
@@ -197,10 +260,12 @@ async function productsEditPictureChange() {
           <label for="floatingInput">Название</label>
         </div>
       </div>
+
       <div class="col-auto d-flex align-items-center gap-2">
-          <input class="form-control" type="file" ref="productPictureRef" @change="productsAddPictureChange">
+          <input class="form-control" type="file" multiple ref="productPictureRef" @change="productsAddPictureChange">
           <img :src="productAddImageUrl" style="max-height: 60px;" alt="">
       </div>
+
       <div class="col-auto">
           <!-- А ТУТ ПОДКЛЮЧИЛ К select -->
         <div class="form-floating">
@@ -210,6 +275,7 @@ async function productsEditPictureChange() {
           <label for="floatingInput">Категория</label>
         </div>
       </div>
+
       <div class="col-auto">
         <button class="btn btn-primary" >
           Добавить
@@ -223,7 +289,14 @@ async function productsEditPictureChange() {
       <b>{{ item.name }}</b> 
       <b>{{ item.group.name }}</b>
       <div v-show="item.image">
-        <img :src="item.image" style="max-height: 60px;" alt="" data-bs-toggle="modal" data-bs-target="#imageViewerModal" @click="imageToView = item.image">
+        <img 
+          :src="item.image" 
+          style="max-height: 60px; cursor: pointer;" 
+          alt="" 
+          data-bs-toggle="modal" 
+          data-bs-target="#carouselModal" 
+          @click="openCarousel(item)"
+        >
       </div>
       
       <button

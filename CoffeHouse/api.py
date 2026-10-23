@@ -1,8 +1,8 @@
 from rest_framework.viewsets import GenericViewSet
-from rest_framework import mixins
+from rest_framework import mixins, viewsets
 
-from coffehouse.models import CoffeHouse, Category, Order, OrderItem
-from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer
+from coffehouse.models import CoffeHouse, Category, Order, OrderItem, Picture
+from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer, PictureSerializer
 
 class CoffeHouseViewSet(
     mixins.CreateModelMixin,
@@ -16,7 +16,7 @@ class CoffeHouseViewSet(
     serializer_class = CoffeHouseSerializer
 
     def get_serializer_class(self):
-        if self.action in ('create', 'update'):
+        if self.action in ('create', 'update', 'partial_update'):
             return CoffeCreateHouseSerializer
         return super().get_serializer_class()
 
@@ -52,3 +52,7 @@ class OrderItemViewSet(
 ):    
     queryset = OrderItem.objects.all()
     serializer_class = OrderItemSerializer
+
+class PictureViewSet(viewsets.ModelViewSet):    
+    queryset = Picture.objects.all()
+    serializer_class = PictureSerializer

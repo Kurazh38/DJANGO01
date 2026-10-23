@@ -20,7 +20,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from tutorial import settings
 
-from coffehouse.api import CoffeHouseViewSet, CategoryViewSet, OrderViewSet, OrderItemViewSet
+from coffehouse.api import CoffeHouseViewSet, CategoryViewSet, OrderViewSet, OrderItemViewSet, PictureViewSet
 from coffehouse import views
 from django.conf import settings
 
@@ -29,6 +29,7 @@ router.register('coffehouse', CoffeHouseViewSet, basename='coffehouse')
 router.register('category', CategoryViewSet, basename='category')
 router.register('order', OrderViewSet, basename='order')
 router.register('orderitem', OrderItemViewSet, basename='orderitem')
+router.register('picture', PictureViewSet, basename='picture')
 
 urlpatterns = [
     path('', views.ShowCoffeHouseView.as_view()),

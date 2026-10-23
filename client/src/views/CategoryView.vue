@@ -13,7 +13,7 @@ const categoryToEdit = ref({});
 const categoryPictureRef = ref({});
 const categoryAddImageUrl = ref({});
 
-const categoryEditPictureRef = ref({});
+const editCategoryPictureRef = ref({});
 const categoryEditImageUrl = ref({});
 const imageToView = ref({});
 
@@ -55,14 +55,13 @@ function onCategoryEditClick(category) {
 async function onUpdateCategory() {
   const formData = new FormData();
 
-  if (categoryEditPictureRef.value?.files?.[0]) {
-    formData.append('image', categoryEditPictureRef.value.files[0]);
+  if (editCategoryPictureRef.value?.files?.[0]) {
+    formData.append('image', editCategoryPictureRef.value.files[0]);
   }
 
   formData.set('name', categoryToEdit.value.name);
-  formData.set('group', categoryToEdit.value.group);
 
-  await axios.post(`/api/category/${categoryToEdit.value.id}/`, formData, {
+  await axios.patch(`/api/category/${categoryToEdit.value.id}/`, formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }
@@ -70,12 +69,13 @@ async function onUpdateCategory() {
   await fetchCategories();
 }
 
+
 async function categoriesAddPictureChange() {
   categoryAddImageUrl.value = URL.createObjectURL(categoryPictureRef.value.files[0])
 }
 
 async function categoriesEditPictureChange() {
-  categoryEditImageUrl.value = URL.createObjectURL(categoryEditPictureRef.value.files[0])
+  categoryEditImageUrl.value = URL.createObjectURL(editCategoryPictureRef.value.files[0])
 }
 
 </script>

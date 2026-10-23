@@ -20,6 +20,13 @@ def on_user_create(sender, instance, created, *args, **kwargs):
     if created:
         Profile.objects.create(user=instance)
 
+class Picture(models.Model):
+    image = models.ImageField("Картинка", null=True, upload_to="pictures")
+
+    class Meta:
+        verbose_name = "Картинка"
+        verbose_name_plural = "Картинки"
+
 
 class Category(models.Model):
     name = models.TextField("Название")
@@ -36,6 +43,7 @@ class CoffeHouse(models.Model):
     name = models.TextField("Продукт")
     group = models.ForeignKey("Category", on_delete=models.CASCADE, null=True)
     image = models.ImageField("Картинка", null=True, upload_to="products")
+    pictures = models.ManyToManyField(Picture, blank=True)
     
     class Meta:
         verbose_name = "Продукт"
