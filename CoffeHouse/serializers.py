@@ -33,6 +33,9 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'phone', 'status']
 
 class OrderItemSerializer(serializers.ModelSerializer):
+
+    product_name = serializers.CharField(source='product.name', read_only=True)
+
     class Meta:
         model = OrderItem
-        fields = "__all__"
+        fields = ['id', 'order', 'product', 'product_name', 'quantity']

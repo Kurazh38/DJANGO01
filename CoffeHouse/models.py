@@ -50,9 +50,15 @@ class CoffeHouse(models.Model):
         verbose_name_plural = "Продукты"
 
 class Order(models.Model):
+    class Status(models.IntegerChoices):
+        create = 0, "Создан"
+        paid = 1, "Оплачен"
+        completed = 2, "Выполнен"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     name = models.TextField("Имя")
     phone = models.TextField("Телефон")
-    status = models.SmallIntegerField("Статус", default=0)
+    status = models.SmallIntegerField("Статус", choices=Status.choices, default=Status.create)
 
     class Meta:
         verbose_name = "Заказ"

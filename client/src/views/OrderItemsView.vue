@@ -152,7 +152,7 @@ async function onUpdateItem() {
     <div class="mt-3">
       <div v-for="item in orderItems" class="order-detail-item">
         <b>Заказ №{{ item.order?.id ?? item.order }}</b>
-        <b>{{ item.product?.name ?? ('ID: ' + item.product) }}</b>
+        <b>{{ item.product_name || ('ID: ' + item.product) }}</b>
         <b>{{ item.quantity }} шт.</b>
 
         <button

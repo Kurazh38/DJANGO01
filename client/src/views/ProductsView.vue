@@ -141,6 +141,16 @@ function productsEditPictureChange() {
   }
 }
 
+async function addToCart(product) {
+  await axios.post(`/api/coffehouse/${product.id}/add-to-order/`);
+  console.log(`Товар ${product.name} добавлен в корзину`);
+}
+
+async function removeFromCart(product) {
+  await axios.post(`/api/coffehouse/${product.id}/remove-from-order/`);
+  console.log(`Товар ${product.name} удален из корзины`);
+}
+
 </script>
 
 <template>
@@ -298,6 +308,15 @@ function productsEditPictureChange() {
           @click="openCarousel(item)"
         >
       </div>
+
+      <div class="d-flex gap-1">
+        <button class="btn btn-outline-success btn-sm" @click="addToCart(item)" title="Добавить в корзину">
+          <i class="bi bi-cart-plus"></i> +
+        </button>
+        <button class="btn btn-outline-danger btn-sm" @click="removeFromCart(item)" title="Удалить из корзины">
+          <i class="bi bi-cart-dash"></i> -
+        </button>
+      </div>
       
       <button
         class="btn btn-success"
@@ -324,7 +343,7 @@ function productsEditPictureChange() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr auto auto auto auto;
+  grid-template-columns: 1fr auto auto auto auto auto;
   align-content: center;
   align-items: center; 
   gap: 16px;

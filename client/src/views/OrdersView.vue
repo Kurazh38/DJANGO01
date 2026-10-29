@@ -13,9 +13,9 @@ const orderToAdd = ref({});
 const orderToEdit = ref({});
 
 const statusLabels = {
-    0: "Новый",
-    1: "В процессе",
-    2: "Готов",
+    0: "Создан",
+    1: "Оплачен",
+    2: "Выполнен",
 };
 
 async function fetchOrders() {
@@ -80,9 +80,9 @@ async function onUpdateOrder() {
             <div class="col-12">
               <div class="form-floating">
                 <select class="form-select" v-model="orderToEdit.status">
-                  <option :value="0">Новый</option>
-                  <option :value="1">В процессе</option>
-                  <option :value="2">Готов</option>
+                  <option :value="0">Создан</option>
+                  <option :value="1">Оплачен</option>
+                  <option :value="2">Выполнен</option>
                 </select>
                 <label>Статус</label>
               </div>
@@ -118,9 +118,9 @@ async function onUpdateOrder() {
         <div class="col-auto">
           <div class="form-floating">
             <select class="form-select" v-model="orderToAdd.status">
-              <option :value="0">Новый</option>
-              <option :value="1">В процессе</option>
-              <option :value="2">Готов</option>
+              <option :value="0">Создан</option>
+              <option :value="1">Оплачен</option>
+              <option :value="2">Выполнен</option>
             </select>
             <label>Статус</label>
           </div>
