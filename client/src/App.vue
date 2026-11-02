@@ -1,4 +1,18 @@
 <script setup>
+import useProfileStore from './stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+const profileStore = useProfileStore();
+const {
+  isAuthenticated, 
+  userName
+} = storeToRefs(profileStore);
+
+
+async function onLogoutButtonClick(){
+  profileStore.logout();
+}
+
 
 </script>
 
@@ -34,7 +48,18 @@
               <li class="nav-item">
                 <router-link class="nav-link" to="/orderItems"> Детали Заказа </router-link>
               </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/login"> Войти </router-link>
+              </li>
             </ul>
+
+            Авторизован: {{ userName || 'не авторизован' }} 
+
+            <form role="search">
+              <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
+                Выйти
+              </button>
+            </form>
 
             <ul class="navbar-nav">
               <li class="nav-item dropdown">
