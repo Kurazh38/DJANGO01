@@ -3,6 +3,13 @@ import {computed, ref, onBeforeMount } from 'vue';
 import axios from "axios"
 import Cookies from 'js-cookie';
 import _ from 'lodash';
+import useProfileStore from '../stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+const profileStore = useProfileStore();
+const {
+  isSuperUser,
+} = storeToRefs(profileStore);
 
 onBeforeMount(() => {
   axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
@@ -256,7 +263,7 @@ async function removeFromCart(product) {
 </div>
 
 <div class="p-2">
-  <form @submit.prevent.stop="onProductAdd">
+  <form @submit.prevent.stop="onProductAdd" v-if="isSuperUser">
     <div class="row">
       <div class="col">
         <div class="form-floating">
@@ -319,6 +326,7 @@ async function removeFromCart(product) {
       </div>
       
       <button
+        v-if="isSuperUser"
         class="btn btn-success"
         @click="onProductEditClick(item)"
         data-bs-toggle="modal"
@@ -326,7 +334,7 @@ async function removeFromCart(product) {
         <i class="bi bi-pen-fill"></i>
       </button>
 
-      <button class="btn btn-danger" @click="onRemoveClick(item)">
+      <button v-if="isSuperUser" class="btn btn-danger" @click="onRemoveClick(item)">
         <i class="bi bi-x"></i>
       </button>
     

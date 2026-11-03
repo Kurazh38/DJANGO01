@@ -2,6 +2,13 @@
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import useProfileStore from '../stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+const profileStore = useProfileStore();
+const {
+  isSuperUser,
+} = storeToRefs(profileStore);
 
 onBeforeMount(() => {
   axios.defaults.headers.common['X-CSRFToken'] = Cookies.get('csrftoken');
@@ -115,7 +122,7 @@ async function onUpdateItem() {
 
   <div class="p-2">
 
-    <form @submit.prevent="onItemAdd">
+    <form @submit.prevent="onItemAdd" v-if="isSuperUser">
       <div class="row g-2">
         <div class="col">
           <div class="form-floating">
@@ -156,6 +163,7 @@ async function onUpdateItem() {
         <b>{{ item.quantity }} шт.</b>
 
         <button
+          v-if="isSuperUser"
           class="btn btn-success"
           @click="onItemEditClick(item)"
           data-bs-toggle="modal"
@@ -164,7 +172,7 @@ async function onUpdateItem() {
           <i class="bi bi-pen-fill"></i>
         </button>
 
-        <button class="btn btn-danger" @click="onRemoveClick(item)">
+        <button v-if="isSuperUser" class="btn btn-danger" @click="onRemoveClick(item)">
           <i class="bi bi-x"></i>
         </button>
       </div>

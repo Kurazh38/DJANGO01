@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
+from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly
 
 
 from coffehouse.models import CoffeHouse, Category, Order, OrderItem, Picture, Profile
@@ -22,6 +23,13 @@ class CoffeHouseViewSet(
 ):    
     queryset = CoffeHouse.objects.all()
     serializer_class = CoffeHouseSerializer
+
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_permissions(self):
+        if self.action in ('create', 'update', 'partial_update', 'destroy'):
+            return [IsAdminUser()]
+        return super().get_permissions()
 
     def get_serializer_class(self):
         if self.action in ('create', 'update', 'partial_update'):
@@ -90,6 +98,18 @@ class OrderViewSet(
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return qs
+
+        if self.request.user.is_authenticated:
+            qs = qs.filter(user=self.request.user)
+            return qs
+
+        return qs.none()
+
     '/api/order/last-order'
     @action(detail=False, url_path='last-order', methods=['GET'])
     def get_last_order(self, request, *args, **kwargs):
@@ -112,6 +132,18 @@ class OrderItemViewSet(
     queryset = OrderItem.objects.all()
     serializer_class = OrderItemSerializer
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return qs
+
+        if self.request.user.is_authenticated:
+            qs = qs.filter(order__user=self.request.user)
+            return qs
+
+        return qs.none()
+
 class PictureViewSet(viewsets.ModelViewSet):    
     queryset = Picture.objects.all()
     serializer_class = PictureSerializer
@@ -130,6 +162,7 @@ class ProfileViewSet(GenericViewSet):
                 "username": self.request.user.username,
                 "id": self.request.user.id,
                 "role": self.request.user.profile.role,
+                "is_superuser": self.request.user.is_superuser,
             })
 
         return Response(data=data)

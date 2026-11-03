@@ -55,10 +55,10 @@ class Order(models.Model):
         paid = 1, "Оплачен"
         completed = 2, "Выполнен"
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     name = models.TextField("Имя")
     phone = models.TextField("Телефон")
     status = models.SmallIntegerField("Статус", choices=Status.choices, default=Status.create)
+    user = models.ForeignKey("auth.User", verbose_name="Пользователь", on_delete=models.CASCADE, null=True)
 
     class Meta:
         verbose_name = "Заказ"

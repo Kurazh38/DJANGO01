@@ -28,9 +28,14 @@ class CoffeCreateHouseSerializer(serializers.ModelSerializer):
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    def create(self, validated_data):
+        validated_data['user'] = self.context['request'].user
+
+        return super().create(validated_data)
+    
     class Meta:
         model = Order
-        fields = ['id', 'name', 'phone', 'status']
+        fields = ['id', 'name', 'phone', 'status', 'user']
 
 class OrderItemSerializer(serializers.ModelSerializer):
 

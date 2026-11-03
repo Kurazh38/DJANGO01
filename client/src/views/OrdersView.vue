@@ -3,6 +3,13 @@ import {computed, ref, onBeforeMount } from 'vue';
 import axios from "axios"
 import Cookies from 'js-cookie';
 import _ from 'lodash';
+import useProfileStore from '../stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+const profileStore = useProfileStore();
+const {
+  isSuperUser,
+} = storeToRefs(profileStore);
 
 onBeforeMount(() => {
   axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
@@ -100,8 +107,7 @@ async function onUpdateOrder() {
   </div>
 
   <div class="p-2">
-
-    <form @submit.prevent="onOrderAdd">
+    <form @submit.prevent="onOrderAdd" v-if="isSuperUser">
       <div class="row g-2">
         <div class="col">
           <div class="form-floating">
@@ -136,9 +142,10 @@ async function onUpdateOrder() {
         <b>{{ item.id }}</b>
         <b>{{ item.name }}</b>
         <b>{{ item.phone }}</b>
-        <span class="badge bg-secondary">{{ statusLabels[item.status] ?? item.status }}</span>
+        <span class="badge bg-secondary">{{ statusLabels[item.status]}}</span>
 
         <button
+          v-if="isSuperUser"
           class="btn btn-success"
           @click="onOrderEditClick(item)"
           data-bs-toggle="modal"
@@ -147,7 +154,7 @@ async function onUpdateOrder() {
           <i class="bi bi-pen-fill"></i>
         </button>
 
-        <button class="btn btn-danger" @click="onRemoveClick(item)">
+        <button v-if="isSuperUser" class="btn btn-danger" @click="onRemoveClick(item)">
           <i class="bi bi-x"></i>
         </button>
       </div>
@@ -162,7 +169,7 @@ async function onUpdateOrder() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr 11fr 14fr auto auto auto;
+  grid-template-columns: 1fr 11fr 13fr auto auto auto;
   align-content: center;
   align-items: center; 
   gap: 16px;

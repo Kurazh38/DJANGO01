@@ -5,7 +5,8 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore();
 const {
   isAuthenticated, 
-  userName
+  userName,
+  isSuperUser,
 } = storeToRefs(profileStore);
 
 
@@ -39,7 +40,7 @@ async function onLogoutButtonClick(){
               <li class="nav-item">
                 <router-link class="nav-link" to="/"> Продукты </router-link>
               </li>
-              <li class="nav-item">
+              <li class="nav-item" v-if="isSuperUser">
                 <router-link class="nav-link" to="/category"> Категории </router-link>
               </li>
               <li class="nav-item">
@@ -48,12 +49,16 @@ async function onLogoutButtonClick(){
               <li class="nav-item">
                 <router-link class="nav-link" to="/orderItems"> Детали Заказа </router-link>
               </li>
-              <li class="nav-item">
+              <li class="nav-item" v-if="!isAuthenticated">
                 <router-link class="nav-link" to="/login"> Войти </router-link>
               </li>
             </ul>
 
             Авторизован: {{ userName || 'не авторизован' }} 
+
+            <div v-if="!isSuperUser">
+              <router-link class="btn btn-outline-success btn-sm bi bi-cart" to="orderItems"> Корзина</router-link> 
+            </div>
 
             <form role="search">
               <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
