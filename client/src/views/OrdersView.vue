@@ -1,5 +1,5 @@
 <script setup>
-import {computed, ref, onBeforeMount } from 'vue';
+import {computed, ref, onBeforeMount, watch } from 'vue';
 import axios from "axios"
 import Cookies from 'js-cookie';
 import _ from 'lodash';
@@ -19,6 +19,10 @@ const orders = ref([]);
 const orderToAdd = ref({});
 const orderToEdit = ref({});
 
+const page = ref(1);
+const pageItemsCount = ref(10);
+const totalCount = ref(0);
+
 const statusLabels = {
     0: "Создан",
     1: "Оплачен",
@@ -26,9 +30,22 @@ const statusLabels = {
 };
 
 async function fetchOrders() {
-  const r = await axios.get("/api/order/");
-  orders.value = r.data;
+  const r = await axios.get("/api/order/", {
+    params: {
+      page: page.value
+    }
+  });
+  orders.value = r.data.results;
+  totalCount.value = r.data.count;
 }
+
+const pagesCount = computed(() => {
+    return Math.ceil(totalCount.value / pageItemsCount.value);
+});
+
+watch(page, () => {
+    fetchOrders(); 
+});
 
 onBeforeMount(async () => {
     await fetchOrders();
@@ -159,6 +176,23 @@ async function onUpdateOrder() {
         </button>
       </div>
     </div>
+
+  <nav aria-label="Page navigation example" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" @click="page > 1 ? page -= 1 : null" :class="{ disabled: page <= 1 }">
+        <a class="page-link" href="#">Previous</a>
+      </li>
+      <li @click="page -= 1" class="page-item" v-if="page - 1 > 0"><a class="page-link">{{ page - 1 }}</a></li>
+      <li class="page-item active" v-if="page > 0"><span class="page-link">{{ page }}</span></li>
+      <li @click="page += 1" class="page-item" v-if="page + 1 <= pagesCount"><a class="page-link">{{ page + 1 }}</a></li>
+      <li @click="page += 2" class="page-item" v-if="page + 2 <= pagesCount"><a class="page-link">{{ page + 2 }}</a></li>
+      <li @click="page += 3" class="page-item" v-if="page + 3 <= pagesCount"><a class="page-link">{{ page + 3 }}</a></li>
+      <li class="page-item" @click="page < pagesCount ? page += 1 : null" :class="{ disabled: page >= pagesCount }">
+        <a class="page-link" href="#">Next</a>
+      </li>
+    </ul>
+  </nav>
+
   </div>
 </template>
 

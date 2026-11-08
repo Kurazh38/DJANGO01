@@ -19,21 +19,25 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from tutorial import settings
+from debug_toolbar.toolbar import debug_toolbar_urls
 
-from coffehouse.api import CoffeHouseViewSet, CategoryViewSet, OrderViewSet, OrderItemViewSet, PictureViewSet, ProfileViewSet
+from coffehouse.api import CoffeHouseViewSet, CategoryViewSet, OrderViewSet, OrderItemViewSet, PictureViewSet, ProfileViewSet, ClientsViewSet
 from coffehouse import views
 from django.conf import settings
 
 router = DefaultRouter()
-router.register('coffehouse', CoffeHouseViewSet, basename='coffehouse')
-router.register('category', CategoryViewSet, basename='category')
-router.register('order', OrderViewSet, basename='order')
-router.register('orderitem', OrderItemViewSet, basename='orderitem')
-router.register('picture', PictureViewSet, basename='picture')
-router.register('profile', ProfileViewSet, basename='profile')
+router.register('coffehouse', CoffeHouseViewSet, 'coffehouse')
+router.register('category', CategoryViewSet, 'category')
+router.register('order', OrderViewSet, 'order')
+router.register('orderitem', OrderItemViewSet, 'orderitem')
+router.register('picture', PictureViewSet, 'picture')
+router.register('profile', ProfileViewSet, 'profile')
+router.register('clients', ClientsViewSet, 'clients')
 
 urlpatterns = [
     path('', views.ShowCoffeHouseView.as_view()),
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) \
++ static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) \
++ debug_toolbar_urls()    

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeMount } from 'vue';
+import { ref, onBeforeMount, watch, computed } from 'vue';
 import axios from 'axios';
 import Cookies from 'js-cookie';
 import useProfileStore from '../stores/profileStore';
@@ -21,20 +21,37 @@ const products = ref([]);
 const itemToAdd = ref({ order: null, product: null, quantity: 1 });
 const itemToEdit = ref({});
 
+const page = ref(1);
+const pageItemsCount = ref(10);
+const totalCount = ref(0);
+
 async function fetchOrderItems() {
-  const r = await axios.get('/api/orderitem/');
-  orderItems.value = r.data;
+  const r = await axios.get('/api/orderitem/', {
+    params: {
+      page: page.value
+    }
+  });
+  orderItems.value = r.data.results;
+  totalCount.value = r.data.count;
 }
 
 async function fetchOrders() {
   const r = await axios.get('/api/order/');
-  orders.value = r.data;
+  orders.value = r.data.results;
 }
 
 async function fetchProducts() {
   const r = await axios.get('/api/coffehouse/');
-  products.value = r.data;
+  products.value = r.data.results;
 }
+
+const pagesCount = computed(() => {
+    return Math.ceil(totalCount.value / pageItemsCount.value);
+});
+
+watch(page, () => {
+    fetchOrderItems(); 
+});
 
 onBeforeMount(async () => {
   await fetchOrderItems();
@@ -177,6 +194,23 @@ async function onUpdateItem() {
         </button>
       </div>
     </div>
+
+  <nav aria-label="Page navigation example" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" @click="page > 1 ? page -= 1 : null" :class="{ disabled: page <= 1 }">
+        <a class="page-link" href="#">Previous</a>
+      </li>
+      <li @click="page -= 1" class="page-item" v-if="page - 1 > 0"><a class="page-link">{{ page - 1 }}</a></li>
+      <li class="page-item active" v-if="page > 0"><span class="page-link">{{ page }}</span></li>
+      <li @click="page += 1" class="page-item" v-if="page + 1 <= pagesCount"><a class="page-link">{{ page + 1 }}</a></li>
+      <li @click="page += 2" class="page-item" v-if="page + 2 <= pagesCount"><a class="page-link">{{ page + 2 }}</a></li>
+      <li @click="page += 3" class="page-item" v-if="page + 3 <= pagesCount"><a class="page-link">{{ page + 3 }}</a></li>
+      <li class="page-item" @click="page < pagesCount ? page += 1 : null" :class="{ disabled: page >= pagesCount }">
+        <a class="page-link" href="#">Next</a>
+      </li>
+    </ul>
+  </nav>
+
   </div>
 </template>
 

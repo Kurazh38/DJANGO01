@@ -4,6 +4,7 @@ import CategoryView from '../views/CategoryView.vue';
 import OrdersView from "../views/OrdersView.vue";
 import OrderItemsView from '../views/OrderItemsView.vue';
 import LoginView from '../views/LoginPage.vue';
+import ClientsView from '../views/ClientsView.vue';
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,6 +33,11 @@ const router = createRouter({
             path: "/login",
             name: "LoginPage",
             component: LoginView
+        },
+        {
+            path: "/clients",
+            name: "ClientsPage",
+            component: ClientsView
         }
     ]
 })

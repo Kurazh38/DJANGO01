@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.contrib.auth.models import User
 
 from coffehouse.models import Category, CoffeHouse, Order, OrderItem, Picture
 
@@ -44,3 +45,14 @@ class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
         fields = ['id', 'order', 'product', 'product_name', 'quantity']
+
+class ClientSerializer(serializers.ModelSerializer):
+
+    role_id = serializers.SerializerMethodField("get_role_id")
+    
+    class Meta:
+        model = User
+        fields = ['id', 'first_name', 'last_name', 'username', 'role_id']
+        
+    def get_role_id(self, instance):
+        return instance.profile.role

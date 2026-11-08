@@ -2,6 +2,7 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework import pagination
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
@@ -10,8 +11,19 @@ from django.contrib.auth import authenticate
 from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly
 
 
+
 from coffehouse.models import CoffeHouse, Category, Order, OrderItem, Picture, Profile
-from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer, PictureSerializer
+from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer, PictureSerializer, ClientSerializer
+
+class ClientsViewSet(
+    mixins.ListModelMixin,
+    GenericViewSet
+):
+
+    queryset = User.objects.filter(profile__role=2).select_related('profile')
+    serializer_class = ClientSerializer
+    pagination_class = pagination.PageNumberPagination
+
 
 class CoffeHouseViewSet(
     mixins.CreateModelMixin,
@@ -86,6 +98,7 @@ class CategoryViewSet(
 ):    
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
+    pagination_class = None
 
 class OrderViewSet(
     mixins.CreateModelMixin,

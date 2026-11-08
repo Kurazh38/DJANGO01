@@ -44,10 +44,13 @@ async function onLogoutButtonClick(){
                 <router-link class="nav-link" to="/category"> Категории </router-link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/orders"> Заказы </router-link>
+                <router-link class="nav-link" to="/orders" v-if="isAuthenticated"> Заказы </router-link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/orderItems"> Детали Заказа </router-link>
+                <router-link class="nav-link" to="/orderItems" v-if="isAuthenticated"> Детали Заказа </router-link>
+              </li>
+              <li class="nav-item">
+                  <router-link class="nav-link" to="/clients">Клиенты</router-link>
               </li>
               <li class="nav-item" v-if="!isAuthenticated">
                 <router-link class="nav-link" to="/login"> Войти </router-link>
@@ -66,7 +69,7 @@ async function onLogoutButtonClick(){
               </button>
             </form>
 
-            <ul class="navbar-nav">
+            <ul class="navbar-nav" v-if="isSuperUser">
               <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                   Пользователь

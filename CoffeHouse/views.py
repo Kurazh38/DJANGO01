@@ -5,7 +5,6 @@ from django.views import View
 from coffehouse.models import CoffeHouse
 from django.views.generic import TemplateView
 
-# Create your views here.
 class ShowCoffeHouseView(TemplateView):
     template_name = "coffehouse/show_coffehouse.html"
 

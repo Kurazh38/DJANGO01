@@ -1,5 +1,5 @@
 <script setup>
-import {computed, ref, onBeforeMount } from 'vue';
+import {computed, ref, onBeforeMount, watch} from 'vue';
 import axios from "axios"
 import Cookies from 'js-cookie';
 import _ from 'lodash';
@@ -30,6 +30,10 @@ const albumToView = ref([]);
 
 const category = ref([]);
 
+const page = ref(1);
+const pageItemsCount = ref(10);
+const totalCount = ref(0);
+
 async function fetchCategory() {
   const r = await axios.get("/api/category/");
   category.value = r.data;
@@ -37,11 +41,21 @@ async function fetchCategory() {
 
 async function fetchProducts() {
     loading.value = true;
-    const r = await axios.get("/api/coffehouse/");
-    console.log(r.data)
-    products.value = r.data;
+    const r = await axios.get("/api/coffehouse/", {
+        params: { page: page.value }
+    });
+    products.value = r.data.results;
+    totalCount.value = r.data.count;
     loading.value = false;
 }
+
+const pagesCount = computed(() => {
+    return Math.ceil(totalCount.value / pageItemsCount.value);
+});
+
+watch(page, () => {
+    fetchProducts(); 
+});
 
 onBeforeMount(async () => {
     await fetchProducts();
@@ -340,6 +354,23 @@ async function removeFromCart(product) {
     
     </div>
   </div>
+
+  <nav aria-label="Page navigation example" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" @click="page > 1 ? page -= 1 : null" :class="{ disabled: page <= 1 }">
+        <a class="page-link" href="#">Previous</a>
+      </li>
+      <li @click="page -= 1" class="page-item" v-if="page - 1 > 0"><a class="page-link">{{ page - 1 }}</a></li>
+      <li class="page-item active" v-if="page > 0"><span class="page-link">{{ page }}</span></li>
+      <li @click="page += 1" class="page-item" v-if="page + 1 <= pagesCount"><a class="page-link">{{ page + 1 }}</a></li>
+      <li @click="page += 2" class="page-item" v-if="page + 2 <= pagesCount"><a class="page-link">{{ page + 2 }}</a></li>
+      <li @click="page += 3" class="page-item" v-if="page + 3 <= pagesCount"><a class="page-link">{{ page + 3 }}</a></li>
+      <li class="page-item" @click="page < pagesCount ? page += 1 : null" :class="{ disabled: page >= pagesCount }">
+        <a class="page-link" href="#">Next</a>
+      </li>
+    </ul>
+  </nav>
+
 </div>
 
 </template>
