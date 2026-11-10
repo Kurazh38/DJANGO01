@@ -23,6 +23,8 @@ const page = ref(1);
 const pageItemsCount = ref(10);
 const totalCount = ref(0);
 
+const stats = ref(null);
+
 const statusLabels = {
     0: "Создан",
     1: "Оплачен",
@@ -39,6 +41,11 @@ async function fetchOrders() {
   totalCount.value = r.data.count;
 }
 
+async function fetchStats() {
+    const r = await axios.get('/api/order/stats/');
+    stats.value = r.data;
+}
+
 const pagesCount = computed(() => {
     return Math.ceil(totalCount.value / pageItemsCount.value);
 });
@@ -48,6 +55,7 @@ watch(page, () => {
 });
 
 onBeforeMount(async () => {
+    await fetchStats();
     await fetchOrders();
 })
 
@@ -122,6 +130,20 @@ async function onUpdateOrder() {
       </div>
     </div>
   </div>
+
+  <div v-if="stats" class="card mb-3 shadow-sm mt-3">
+  <div class="card-body d-flex justify-content-between align-items-center bg-light">
+    <div>
+      <h6 class="text-muted mb-0">Статистика таблицы</h6>
+    </div>
+    <div class="d-flex gap-4">
+      <span><b>Всего записей:</b> {{ stats.count }}</span>
+      <span><b>Среднее значение:</b> {{ stats.avg }}</span>
+      <span><b>Максимум:</b> {{ stats.max }}</span>
+      <span><b>Минимум:</b> {{ stats.min }}</span>
+    </div>
+  </div>
+</div>
 
   <div class="p-2">
     <form @submit.prevent="onOrderAdd" v-if="isSuperUser">

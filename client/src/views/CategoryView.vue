@@ -17,12 +17,20 @@ const editCategoryPictureRef = ref({});
 const categoryEditImageUrl = ref({});
 const imageToView = ref({});
 
+const stats = ref(null);
+
 async function fetchCategories() {
   const r = await axios.get('/api/category/');
   categories.value = r.data;
 }
 
+async function fetchStats() {
+    const r = await axios.get('/api/category/stats/');
+    stats.value = r.data;
+}
+
 onBeforeMount(async () => {
+  await fetchStats();
   await fetchCategories();
 });
 
@@ -133,6 +141,20 @@ async function categoriesEditPictureChange() {
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="stats" class="card mb-3 shadow-sm mt-3">
+    <div class="card-body d-flex justify-content-between align-items-center bg-light">
+      <div>
+        <h6 class="text-muted mb-0">Статистика таблицы</h6>
+      </div>
+      <div class="d-flex gap-4">
+        <span><b>Всего записей:</b> {{ stats.count }}</span>
+        <span><b>Среднее значение:</b> {{ stats.avg }}</span>
+        <span><b>Максимум:</b> {{ stats.max }}</span>
+        <span><b>Минимум:</b> {{ stats.min }}</span>
       </div>
     </div>
   </div>

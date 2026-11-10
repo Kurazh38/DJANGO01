@@ -3,6 +3,8 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import pagination
+from django.db.models import Avg, Count, Max, Min
+from rest_framework import serializers
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
@@ -47,6 +49,25 @@ class CoffeHouseViewSet(
         if self.action in ('create', 'update', 'partial_update'):
             return CoffeCreateHouseSerializer
         return super().get_serializer_class()
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.IntegerField()
+        min = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = CoffeHouse.objects.aggregate(
+            count=Count("*"),
+            avg=Avg("id"),
+            max=Max("id"),
+            min=Min("id"),
+        )
+
+        serializer = self.StatsSerializer(instance=stats)
+
+        return Response(serializer.data)
 
     '/api/coffehouse/123/add-to-order/'
     @action(detail=True, methods=['POST'], url_path='add-to-order')
@@ -100,6 +121,25 @@ class CategoryViewSet(
     serializer_class = CategorySerializer
     pagination_class = None
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.IntegerField()
+        min = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = Category.objects.aggregate(
+            count=Count("*"),
+            avg=Avg("id"),
+            max=Max("id"),
+            min=Min("id"),
+        )
+
+        serializer = self.StatsSerializer(instance=stats)
+
+        return Response(serializer.data)
+
 class OrderViewSet(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -122,6 +162,25 @@ class OrderViewSet(
             return qs
 
         return qs.none()
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.IntegerField()
+        min = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = Order.objects.aggregate(
+            count=Count("*"),
+            avg=Avg("id"),
+            max=Max("id"),
+            min=Min("id"),
+        )
+
+        serializer = self.StatsSerializer(instance=stats)
+        
+        return Response(serializer.data)
 
     '/api/order/last-order'
     @action(detail=False, url_path='last-order', methods=['GET'])
@@ -156,6 +215,26 @@ class OrderItemViewSet(
             return qs
 
         return qs.none()
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.IntegerField()
+        min = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+
+        stats = OrderItem.objects.aggregate(
+            count=Count("*"),
+            avg=Avg("quantity"),
+            max=Max("quantity"),
+            min=Min("quantity"),
+        )
+
+        serializer = self.StatsSerializer(instance=stats)
+
+        return Response(serializer.data)
 
 class PictureViewSet(viewsets.ModelViewSet):    
     queryset = Picture.objects.all()

@@ -25,6 +25,8 @@ const page = ref(1);
 const pageItemsCount = ref(10);
 const totalCount = ref(0);
 
+const stats = ref(null);
+
 async function fetchOrderItems() {
   const r = await axios.get('/api/orderitem/', {
     params: {
@@ -45,6 +47,11 @@ async function fetchProducts() {
   products.value = r.data.results;
 }
 
+async function fetchStats() {
+    const r = await axios.get('/api/orderitem/stats/');
+    stats.value = r.data;
+}
+
 const pagesCount = computed(() => {
     return Math.ceil(totalCount.value / pageItemsCount.value);
 });
@@ -54,6 +61,7 @@ watch(page, () => {
 });
 
 onBeforeMount(async () => {
+  await fetchStats();
   await fetchOrderItems();
   await fetchOrders();
   await fetchProducts();
@@ -133,6 +141,20 @@ async function onUpdateItem() {
             Сохранить
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="stats" class="card mb-3 mt-3">
+    <div class="card-body d-flex justify-content-between align-items-center bg-light">
+      <div>
+        <h6 class="text-muted mb-0">Статистика таблицы</h6>
+      </div>
+      <div class="d-flex gap-4">
+        <span><b>Всего записей:</b> {{ stats.count }}</span>
+        <span><b>Среднее кол-во товаров в чеке:</b> {{ stats.avg }}</span>
+        <span><b>Максимум:</b> {{ stats.max }}</span>
+        <span><b>Минимум:</b> {{ stats.min }}</span>
       </div>
     </div>
   </div>
