@@ -353,14 +353,53 @@ async function removeFromCart(product) {
     </div>
   </form>
 
-  <div class="product-header">
-      <b>Название</b>
-      <b>Цена товара</b>
-      <b>Категория</b>
-      <b>Изображение</b>
-    </div>
+  <div class="products-grid mt-4">
 
-  <div>
+    <div v-for="item in products" :key="item.id" class="product-card bg-white shadow-sm border p-3 d-flex flex-column rounded-4">
+      
+      <div class="text-center mb-3" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
+        <img 
+          v-if="item.image"
+          :src="item.image" 
+          style="max-height: 150px; max-width: 100%; cursor: pointer; object-fit: contain;" 
+          alt="" 
+          data-bs-toggle="modal" 
+          data-bs-target="#carouselModal" 
+          @click="openCarousel(item)"
+        >
+      </div>
+
+      <div class="mb-auto text-center">
+        <h6 class="fw-bold mb-1" style="font-size: 1.1rem;">{{ item.name }}</h6>
+        <small class="text-muted">{{ item.group.name }}</small>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+        <b class="text-success fs-5">{{ Number(item.price).toFixed(2) }} ₽</b>
+        
+        <div class="d-flex gap-1">
+          <button class="btn btn-outline-success" @click="addToCart(item)" title="Добавить в корзину">
+            <i class="bi bi-cart-plus"></i> +
+          </button>
+          <button class="btn btn-outline-danger" @click="removeFromCart(item)" title="Удалить из корзины">
+            <i class="bi bi-cart-dash"></i> -
+          </button>
+        </div>
+      </div>
+      
+      <div v-if="isSuperUser" class="d-flex gap-2 mt-3">
+        <button class="btn btn-success btn-sm w-100" @click="onProductEditClick(item)" data-bs-toggle="modal" data-bs-target="#editProductModal">
+          <i class="bi bi-pen-fill"></i>
+        </button>
+        <button class="btn btn-danger btn-sm w-100" @click="onRemoveClick(item)">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    
+    </div>
+  </div> 
+
+  <!-- <div>
     <div v-for="item in products" class="product-item">
       <b>{{ item.name }}</b> 
       <b>{{ item.price }} ₽</b>
@@ -401,7 +440,7 @@ async function removeFromCart(product) {
       </button>
     
     </div>
-  </div>
+  </div> -->
 
   <nav aria-label="Page navigation example" class="mt-4">
     <ul class="pagination justify-content-center">
@@ -436,16 +475,18 @@ async function removeFromCart(product) {
   gap: 16px;
 }
 
-.product-header {
-  padding: 0.5rem;
-  margin: 1.5rem 0;
-  border: 1px solid silver;
-  border-radius: 8px;
+.products-grid {
   display: grid;
-  grid-template-columns: 3fr 1fr 2fr 145px 105px 42px 42px;
-  align-content: center;
-  align-items: center; 
-  gap: 16px;
-  background-color: #f8f9fa;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); 
+  gap: 24px;
+}
+
+.product-card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
 }
 </style>
