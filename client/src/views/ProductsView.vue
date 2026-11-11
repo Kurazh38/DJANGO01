@@ -87,6 +87,7 @@ async function onProductAdd() {
 
   formData.set('name', productToAdd.value.name);
   formData.set('group', productToAdd.value.group);
+  formData.set('price', productToAdd.value.price);
   if (files.length > 0) {
     formData.append('image', files[0]);
   }
@@ -131,6 +132,7 @@ async function onUpdateProduct() {
   const files = editProductPictureRef.value?.files || []; 
 
   formData.set('name', productToEdit.value.name);
+  formData.set('price', productToEdit.value.price);
   formData.set('group', productToEdit.value.group);
   if (files.length > 0) {
     formData.append('image', files[0]);
@@ -242,6 +244,13 @@ async function removeFromCart(product) {
               </div>
             </div>
 
+            <div class="col-12 mt-2">
+              <div class="form-floating">
+                <input type="number" class="form-control" v-model="productToEdit.price" required />
+                <label>Цена (₽)</label>
+              </div>
+            </div>
+
             <div class="col-12">
               <div class="form-floating">
                 <select class="form-select" v-model="productToEdit.group">
@@ -314,6 +323,13 @@ async function removeFromCart(product) {
         </div>
       </div>
 
+      <div class="col-auto">
+        <div class="form-floating">
+          <input type="number" class="form-control" v-model="productToAdd.price" required />
+          <label>Цена (₽)</label>
+        </div>
+      </div>
+
       <div class="col-auto d-flex align-items-center gap-2">
           <input class="form-control" type="file" multiple ref="productPictureRef" @change="productsAddPictureChange">
           <img :src="productAddImageUrl" style="max-height: 60px;" alt="">
@@ -337,12 +353,22 @@ async function removeFromCart(product) {
     </div>
   </form>
 
+  <div class="product-header">
+      <b>Название</b>
+      <b>Цена товара</b>
+      <b>Категория</b>
+      <b>Изображение</b>
+    </div>
+
   <div>
     <div v-for="item in products" class="product-item">
       <b>{{ item.name }}</b> 
+      <b>{{ item.price }} ₽</b>
       <b>{{ item.group.name }}</b>
-      <div v-show="item.image">
+
+      <div style="min-height: 60px; display: flex; align-items: center;">
         <img 
+          v-if="item.image"
           :src="item.image" 
           style="max-height: 60px; cursor: pointer;" 
           alt="" 
@@ -404,9 +430,22 @@ async function removeFromCart(product) {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr auto auto auto auto auto;
+  grid-template-columns: 3fr 1fr 2fr 120px 105px 42px 42px;
   align-content: center;
   align-items: center; 
   gap: 16px;
+}
+
+.product-header {
+  padding: 0.5rem;
+  margin: 1.5rem 0;
+  border: 1px solid silver;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 3fr 1fr 2fr 145px 105px 42px 42px;
+  align-content: center;
+  align-items: center; 
+  gap: 16px;
+  background-color: #f8f9fa;
 }
 </style>

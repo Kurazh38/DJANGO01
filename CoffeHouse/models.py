@@ -41,6 +41,7 @@ class Category(models.Model):
 
 class CoffeHouse(models.Model):
     name = models.TextField("Продукт")
+    price = models.DecimalField("Цена", max_digits=10, decimal_places=2, default=0)
     group = models.ForeignKey("Category", on_delete=models.CASCADE, null=True)
     image = models.ImageField("Картинка", null=True, upload_to="products")
     pictures = models.ManyToManyField(Picture, blank=True)
@@ -52,7 +53,7 @@ class CoffeHouse(models.Model):
 class Order(models.Model):
     class Status(models.IntegerChoices):
         create = 0, "Создан"
-        paid = 1, "Оплачен"
+        paid = 1, "Оформлен"
         completed = 2, "Выполнен"
 
     name = models.TextField("Имя")

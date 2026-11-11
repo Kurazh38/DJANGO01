@@ -190,8 +190,9 @@ async function categoriesEditPictureChange() {
     <div class="mt-3">
       <div v-for="item in categories" class="item-row">
         <b>{{ item.name }}</b>
-        <div v-show="item.image">
-          <img :src="item.image" style="max-height: 60px;" alt="" data-bs-toggle="modal" data-bs-target="#imageViewerModal" @click="imageToView = item.image">
+
+        <div style="min-height: 60px; display: flex; align-items: center;">
+          <img v-if="item.image" :src="item.image" style="max-height: 60px;" alt="" data-bs-toggle="modal" data-bs-target="#imageViewerModal" @click="imageToView = item.image">
         </div>
 
         <button
@@ -218,7 +219,7 @@ async function categoriesEditPictureChange() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr 100px 42px 42px;
   align-items: center;
   gap: 16px;
 }

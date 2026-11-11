@@ -56,6 +56,12 @@ const pagesCount = computed(() => {
     return Math.ceil(totalCount.value / pageItemsCount.value);
 });
 
+const totalPrice = computed(() => {
+    return orderItems.value.reduce((sum, item) => {
+      return sum + (item.product_price * item.quantity);
+    }, 0);
+});
+
 watch(page, () => {
     fetchOrderItems(); 
 });
@@ -201,11 +207,21 @@ async function onCheckout() {
       </div>
     </form>
 
+    <div class="order-detail-header">
+      <b>№ заказа:</b>
+      <b>Название товара</b>
+      <b>Цена за шт.</b>
+      <b>Колличество</b>
+      <b>Итоговая цена</b>
+    </div>
+
     <div class="mt-3">
       <div v-for="item in orderItems" class="order-detail-item">
         <b>Заказ №{{ item.order?.id ?? item.order }}</b>
         <b>{{ item.product_name}}</b>
+        <span class="text-muted">{{ item.product_price }} ₽/шт.</span>
         <b>{{ item.quantity }} шт.</b>
+        <b class="text-success">{{ item.product_price * item.quantity }} ₽</b>
 
         <button
           v-if="isSuperUser"
@@ -223,9 +239,13 @@ async function onCheckout() {
       </div>
     </div>
 
-    <button class="btn btn-success mt-4 mb-3 d-block mx-auto" v-if="!isSuperUser" @click="onCheckout">
-      Оформить заказ
-    </button>
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-white shadow-sm rounded border" v-if="orderItems.length > 0">
+      <h5 class="mb-0">Итого: <b class="text-success">{{ totalPrice .toFixed(2) }} ₽</b></h5>
+      
+      <button class="btn btn-success" @click="onCheckout">
+        Оформить заказ
+      </button>
+    </div>
 
     <nav aria-label="Page navigation example" class="mt-4">
       <ul class="pagination justify-content-center">
@@ -253,8 +273,20 @@ async function onCheckout() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr 1.3fr auto auto auto;
+  grid-template-columns: 1fr 3fr 1.5fr 1fr 1.5fr 42px 42px;
   align-items: center;
   gap: 16px;
+}
+
+.order-detail-header {
+  padding: 0.5rem;
+  margin: 1rem 0;
+  border: 1px solid silver;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr 3fr 1.5fr 1fr 1.5fr 42px 42px;
+  align-items: center;
+  gap: 16px;
+  background-color: #f8f9fa;
 }
 </style>

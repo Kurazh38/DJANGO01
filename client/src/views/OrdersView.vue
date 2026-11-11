@@ -220,6 +220,13 @@ async function showOrderItems(order) {
       </div>
     </form>
 
+    <div class="order-item-header">
+      <b>№ заказа:</b>
+      <b>Имя клиента</b>
+      <b>Телефон</b>
+      <b>Статус</b>
+    </div>
+
     <div>
       <div 
         v-for="item in orders" 
@@ -275,10 +282,23 @@ async function showOrderItems(order) {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 3fr 11fr 13fr auto auto auto;
+  grid-template-columns: 1.5fr 3fr 2fr 0.5fr 42px 42px;
   align-content: center;
   align-items: center; 
   gap: 16px;
+}
+
+.order-item-header {
+  padding: 0.5rem;
+  margin: 1.5rem 0;
+  border: 1px solid silver;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1.5fr 3fr 2fr 0.5fr 42px 42px;
+  align-content: center;
+  align-items: center; 
+  gap: 16px;
+  background-color: #f8f9fa;
 }
 
 .clickable-row:hover {

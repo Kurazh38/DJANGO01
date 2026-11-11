@@ -19,13 +19,13 @@ class CoffeHouseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CoffeHouse
-        fields = ['id', 'name', 'group', 'image', 'pictures']
+        fields = ['id', 'name', 'price', 'group', 'image', 'pictures']
 
 
 class CoffeCreateHouseSerializer(serializers.ModelSerializer):
     class Meta:
         model = CoffeHouse
-        fields = ['id', 'name', 'group', 'image', 'pictures']
+        fields = ['id', 'name', 'price', 'group', 'image', 'pictures']
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -41,10 +41,11 @@ class OrderSerializer(serializers.ModelSerializer):
 class OrderItemSerializer(serializers.ModelSerializer):
 
     product_name = serializers.CharField(source='product.name', read_only=True)
+    product_price = serializers.DecimalField(source='product.price', max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = OrderItem
-        fields = ['id', 'order', 'product', 'product_name', 'quantity']
+        fields = ['id', 'order', 'product', 'product_name', 'product_price', 'quantity']
 
 class ClientSerializer(serializers.ModelSerializer):
 
