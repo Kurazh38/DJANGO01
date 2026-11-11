@@ -47,10 +47,10 @@ async function onLogoutButtonClick(){
                 <router-link class="nav-link" to="/orders" v-if="isAuthenticated"> Заказы </router-link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/orderItems" v-if="isAuthenticated"> Детали Заказа </router-link>
+                <router-link class="nav-link" to="/orderItems" v-if="isSuperUser"> Детали Заказа </router-link>
               </li>
               <li class="nav-item">
-                  <router-link class="nav-link" to="/clients">Клиенты</router-link>
+                  <router-link class="nav-link" to="/clients" v-if="isSuperUser">Клиенты</router-link>
               </li>
               <li class="nav-item" v-if="!isAuthenticated">
                 <router-link class="nav-link" to="/login"> Войти </router-link>

@@ -94,6 +94,12 @@ async function onUpdateItem() {
   });
   await fetchOrderItems();
 }
+
+async function onCheckout() {
+  await axios.post('/api/order/checkout/');
+  await fetchOrderItems(); 
+}
+
 </script>
 
 <template>
@@ -145,7 +151,7 @@ async function onUpdateItem() {
     </div>
   </div>
 
-  <div v-if="stats" class="card mb-3 mt-3">
+  <div v-if="stats && isSuperUser" class="card mb-3 mt-3">
     <div class="card-body d-flex justify-content-between align-items-center bg-light">
       <div>
         <h6 class="text-muted mb-0">Статистика таблицы</h6>
@@ -217,23 +223,27 @@ async function onUpdateItem() {
       </div>
     </div>
 
-  <nav aria-label="Page navigation example" class="mt-4">
-    <ul class="pagination justify-content-center">
-      <li class="page-item" @click="page > 1 ? page -= 1 : null" :class="{ disabled: page <= 1 }">
-        <a class="page-link" href="#">Previous</a>
-      </li>
-      <li @click="page -= 1" class="page-item" v-if="page - 1 > 0"><a class="page-link">{{ page - 1 }}</a></li>
-      <li class="page-item active" v-if="page > 0"><span class="page-link">{{ page }}</span></li>
-      <li @click="page += 1" class="page-item" v-if="page + 1 <= pagesCount"><a class="page-link">{{ page + 1 }}</a></li>
-      <li @click="page += 2" class="page-item" v-if="page + 2 <= pagesCount"><a class="page-link">{{ page + 2 }}</a></li>
-      <li @click="page += 3" class="page-item" v-if="page + 3 <= pagesCount"><a class="page-link">{{ page + 3 }}</a></li>
-      <li class="page-item" @click="page < pagesCount ? page += 1 : null" :class="{ disabled: page >= pagesCount }">
-        <a class="page-link" href="#">Next</a>
-      </li>
-    </ul>
-  </nav>
+    <button class="btn btn-success mt-4 mb-3 d-block mx-auto" v-if="!isSuperUser" @click="onCheckout">
+      Оформить заказ
+    </button>
 
+    <nav aria-label="Page navigation example" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" @click="page > 1 ? page -= 1 : null" :class="{ disabled: page <= 1 }">
+          <a class="page-link" href="#">Previous</a>
+        </li>
+        <li @click="page -= 1" class="page-item" v-if="page - 1 > 0"><a class="page-link">{{ page - 1 }}</a></li>
+        <li class="page-item active" v-if="page > 0"><span class="page-link">{{ page }}</span></li>
+        <li @click="page += 1" class="page-item" v-if="page + 1 <= pagesCount"><a class="page-link">{{ page + 1 }}</a></li>
+        <li @click="page += 2" class="page-item" v-if="page + 2 <= pagesCount"><a class="page-link">{{ page + 2 }}</a></li>
+        <li @click="page += 3" class="page-item" v-if="page + 3 <= pagesCount"><a class="page-link">{{ page + 3 }}</a></li>
+        <li class="page-item" @click="page < pagesCount ? page += 1 : null" :class="{ disabled: page >= pagesCount }">
+          <a class="page-link" href="#">Next</a>
+        </li>
+      </ul>
+    </nav>
   </div>
+
 </template>
 
 <style scoped>

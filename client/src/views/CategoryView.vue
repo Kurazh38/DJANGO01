@@ -2,6 +2,13 @@
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import useProfileStore from '../stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+const profileStore = useProfileStore();
+const {
+  isSuperUser,
+} = storeToRefs(profileStore);
 
 onBeforeMount(() => {
   axios.defaults.headers.common['X-CSRFToken'] = Cookies.get('csrftoken');
@@ -145,7 +152,7 @@ async function categoriesEditPictureChange() {
     </div>
   </div>
 
-  <div v-if="stats" class="card mb-3 shadow-sm mt-3">
+  <div v-if="stats && isSuperUser" class="card mb-3 shadow-sm mt-3">
     <div class="card-body d-flex justify-content-between align-items-center bg-light">
       <div>
         <h6 class="text-muted mb-0">Статистика таблицы</h6>

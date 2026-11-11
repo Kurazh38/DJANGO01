@@ -19,6 +19,9 @@ const orders = ref([]);
 const orderToAdd = ref({});
 const orderToEdit = ref({});
 
+const selectedOrder = ref({});
+const selectedOrderItems = ref([]);
+
 const page = ref(1);
 const pageItemsCount = ref(10);
 const totalCount = ref(0);
@@ -27,7 +30,7 @@ const stats = ref(null);
 
 const statusLabels = {
     0: "Создан",
-    1: "Оплачен",
+    1: "Оформлен",
     2: "Выполнен",
 };
 
@@ -84,9 +87,50 @@ async function onUpdateOrder() {
     await fetchOrders();
 }
 
+async function showOrderItems(order) {
+  selectedOrder.value = order;
+  selectedOrderItems.value = [];
+  
+  const r = await axios.get('/api/orderitem/', {
+    params: { 
+      order: order.id 
+    }
+  });
+
+  selectedOrderItems.value = r.data.results || r.data;
+}
+
 </script>
 
 <template>
+
+  <div class="modal fade" id="orderItemsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" v-if="isSuperUser">Товары в заказе №{{ selectedOrder.id }}</h1>
+          <h1 class="modal-title fs-5" v-else>Корзина</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <ul class="list-group" v-if="selectedOrderItems.length > 0">
+            <li 
+              class="list-group-item d-flex justify-content-between align-items-center" 
+              v-for="item in selectedOrderItems" 
+              :key="item.id"
+            >
+              {{ item.product_name }}
+              <span class="badge bg-primary rounded-pill">{{ item.quantity }} шт.</span>
+            </li>
+          </ul>
+          <div v-else class="text-center text-muted my-4">
+            Корзина пуста...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="modal fade" id="editOrderModal" tabindex="-1">
     <div class="modal-dialog">
@@ -113,7 +157,7 @@ async function onUpdateOrder() {
               <div class="form-floating">
                 <select class="form-select" v-model="orderToEdit.status">
                   <option :value="0">Создан</option>
-                  <option :value="1">Оплачен</option>
+                  <option :value="1">Оформлен</option>
                   <option :value="2">Выполнен</option>
                 </select>
                 <label>Статус</label>
@@ -131,7 +175,7 @@ async function onUpdateOrder() {
     </div>
   </div>
 
-  <div v-if="stats" class="card mb-3 shadow-sm mt-3">
+  <div v-if="stats && isSuperUser" class="card mb-3 shadow-sm mt-3">
   <div class="card-body d-flex justify-content-between align-items-center bg-light">
     <div>
       <h6 class="text-muted mb-0">Статистика таблицы</h6>
@@ -164,7 +208,7 @@ async function onUpdateOrder() {
           <div class="form-floating">
             <select class="form-select" v-model="orderToAdd.status">
               <option :value="0">Создан</option>
-              <option :value="1">Оплачен</option>
+              <option :value="1">Оформлен</option>
               <option :value="2">Выполнен</option>
             </select>
             <label>Статус</label>
@@ -177,8 +221,14 @@ async function onUpdateOrder() {
     </form>
 
     <div>
-      <div v-for="item in orders" class="order-item">
-        <b>{{ item.id }}</b>
+      <div 
+        v-for="item in orders" 
+        class="order-item clickable-row"
+        @click="showOrderItems(item)"
+        data-bs-toggle="modal"
+        data-bs-target="#orderItemsModal"
+      >
+        <b>Заказ: {{ item.id }}</b>
         <b>{{ item.name }}</b>
         <b>{{ item.phone }}</b>
         <span class="badge bg-secondary">{{ statusLabels[item.status]}}</span>
@@ -186,14 +236,14 @@ async function onUpdateOrder() {
         <button
           v-if="isSuperUser"
           class="btn btn-success"
-          @click="onOrderEditClick(item)"
+          @click.stop="onOrderEditClick(item)"
           data-bs-toggle="modal"
           data-bs-target="#editOrderModal"
         >
           <i class="bi bi-pen-fill"></i>
         </button>
 
-        <button v-if="isSuperUser" class="btn btn-danger" @click="onRemoveClick(item)">
+        <button v-if="isSuperUser" class="btn btn-danger" @click.stop="onRemoveClick(item)">
           <i class="bi bi-x"></i>
         </button>
       </div>
@@ -225,9 +275,13 @@ async function onUpdateOrder() {
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1fr 11fr 13fr auto auto auto;
+  grid-template-columns: 3fr 11fr 13fr auto auto auto;
   align-content: center;
   align-items: center; 
   gap: 16px;
+}
+
+.clickable-row:hover {
+  background-color: #f1f4f9;
 }
 </style>

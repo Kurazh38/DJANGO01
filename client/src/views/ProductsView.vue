@@ -284,7 +284,7 @@ async function removeFromCart(product) {
     </div>
 </div>
 
-<div v-if="stats" class="card mb-3 shadow-sm mt-3">
+<div v-if="stats && isSuperUser" class="card mb-3 shadow-sm mt-3">
   <div class="card-body d-flex justify-content-between align-items-center bg-light">
     <div>
       <h6 class="text-muted mb-0">Статистика таблицы</h6>

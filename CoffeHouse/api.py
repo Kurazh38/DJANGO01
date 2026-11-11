@@ -193,6 +193,18 @@ class OrderViewSet(
         serializer = OrderItemSerializer(order_items, many=True)
         return Response(serializer.data)
 
+    @action(detail=False, url_path='checkout', methods=['POST'])
+    def checkout(self, request, *args, **kwargs):
+        order = Order.objects.filter(user=request.user, status=0).first()
+        
+        if not order:
+            return Response({"error": "Корзина пуста"}, status=400)
+
+        order.status = 1
+        order.save()
+
+        return Response({"status": "checked out"})
+
 class OrderItemViewSet(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -203,15 +215,26 @@ class OrderItemViewSet(
 ):    
     queryset = OrderItem.objects.all()
     serializer_class = OrderItemSerializer
+    filterset_fields = ['order']
 
     def get_queryset(self):
         qs = super().get_queryset()
+    
+        order_id = self.request.query_params.get('order')
 
         if self.request.user.is_superuser:
+            if order_id:
+                qs = qs.filter(order_id=order_id)
             return qs
 
         if self.request.user.is_authenticated:
             qs = qs.filter(order__user=self.request.user)
+
+            if order_id:
+                qs = qs.filter(order_id=order_id)
+            else:
+                qs = qs.filter(order__status=0)
+
             return qs
 
         return qs.none()
