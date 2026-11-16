@@ -3,7 +3,7 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import pagination
-from django.db.models import Avg, Count, Max, Min
+from django.db.models import Avg, Count, Max, Min, Sum, F, Q
 from rest_framework import serializers
 
 from django.contrib.auth.models import User
@@ -72,10 +72,10 @@ class CoffeHouseViewSet(
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
         stats = CoffeHouse.objects.aggregate(
-            count=Count("*"),
-            avg=Avg("id"),
-            max=Max("id"),
-            min=Min("id"),
+            count=Count("id"),
+            avg=Avg("price"),
+            max=Max("price"),
+            min=Min("price"),
         )
 
         serializer = self.StatsSerializer(instance=stats)
@@ -200,17 +200,17 @@ class OrderViewSet(
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
-        avg = serializers.FloatField()
-        max = serializers.IntegerField()
-        min = serializers.IntegerField()
+        in_cart = serializers.IntegerField()
+        processing = serializers.IntegerField()
+        done = serializers.IntegerField()
 
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
         stats = Order.objects.aggregate(
-            count=Count("*"),
-            avg=Avg("id"),
-            max=Max("id"),
-            min=Min("id"),
+            count=Count("id"),
+            in_cart=Count("id", filter=Q(status=0)),
+            processing=Count("id", filter=Q(status=1)),
+            done=Count("id", filter=Q(status=2)),
         )
 
         serializer = self.StatsSerializer(instance=stats)
@@ -282,18 +282,16 @@ class OrderItemViewSet(
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
-        avg = serializers.FloatField()
-        max = serializers.IntegerField()
-        min = serializers.IntegerField()
+        total_items = serializers.IntegerField()
+        total_revenue = serializers.IntegerField()
 
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
 
         stats = OrderItem.objects.aggregate(
-            count=Count("*"),
-            avg=Avg("quantity"),
-            max=Max("quantity"),
-            min=Min("quantity"),
+            count=Count("id"),
+            total_items=Sum("quantity"),
+            total_revenue=Sum(F("product__price") * F("quantity"))
         )
 
         serializer = self.StatsSerializer(instance=stats)

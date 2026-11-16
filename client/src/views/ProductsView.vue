@@ -5,6 +5,8 @@ import Cookies from 'js-cookie';
 import _ from 'lodash';
 import useProfileStore from '../stores/profileStore';
 import { storeToRefs } from 'pinia';
+import { toast } from 'vue3-toastify';
+import 'vue3-toastify/dist/index.css';
 
 const profileStore = useProfileStore();
 const {
@@ -184,12 +186,18 @@ function productsEditPictureChange() {
 
 async function addToCart(product) {
   await axios.post(`/api/coffehouse/${product.id}/add-to-order/`);
-  console.log(`Товар ${product.name} добавлен в корзину`);
+  toast.success(`Товар "${product.name}" добавлен в корзину!`, {
+    position: 'bottom-right',
+    autoClose: 2000,
+  });
 }
 
 async function removeFromCart(product) {
   await axios.post(`/api/coffehouse/${product.id}/remove-from-order/`);
-  console.log(`Товар ${product.name} удален из корзины`);
+  toast.info(`Товар "${product.name}" удален из корзины.`, {
+    position: 'bottom-right',
+    autoClose: 2000,
+  });
 }
 
 function applyFilters() {
@@ -314,10 +322,10 @@ function applyFilters() {
       <h6 class="text-muted mb-0">Статистика таблицы</h6>
     </div>
     <div class="d-flex gap-4">
-      <span><b>Всего записей:</b> {{ stats.count }}</span>
-      <span><b>Среднее значение:</b> {{ stats.avg }}</span>
-      <span><b>Максимум:</b> {{ stats.max }}</span>
-      <span><b>Минимум:</b> {{ stats.min }}</span>
+      <span><b>Всего позиций:</b> {{ stats.count }}</span>
+      <span><b>Среднеяя цена товара:</b> {{ stats.avg }}</span>
+      <span><b>Самый дорогой:</b> {{ stats.max }}</span>
+      <span><b>Самый дешевый:</b> {{ stats.min }}</span>
     </div>
   </div>
 </div>

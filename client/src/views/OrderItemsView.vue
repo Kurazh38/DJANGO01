@@ -175,11 +175,10 @@ function applyFilters() {
         <h6 class="text-muted mb-0">Статистика таблицы</h6>
       </div>
       <div class="d-flex gap-4">
-        <span><b>Всего записей:</b> {{ stats.count }}</span>
-        <span><b>Среднее кол-во товаров в чеке:</b> {{ stats.avg }}</span>
-        <span><b>Максимум:</b> {{ stats.max }}</span>
-        <span><b>Минимум:</b> {{ stats.min }}</span>
-      </div>
+      <span><b>Позиций в чеках:</b> {{ stats.count }}</span>
+      <span><b>Продано единиц товара:</b> {{ stats.total_items }} шт.</span>
+      <span><b>Общая выручка:</b> {{ stats.total_revenue }} ₽</span>
+    </div>
     </div>
   </div>
 

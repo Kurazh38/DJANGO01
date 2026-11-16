@@ -124,8 +124,7 @@ function applyFilters() {
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h1 class="modal-title fs-5" v-if="isSuperUser">Товары в заказе №{{ selectedOrder.id }}</h1>
-          <h1 class="modal-title fs-5" v-else>Корзина</h1>
+          <h1 class="modal-title fs-5">Товары в заказе №{{ selectedOrder.id }}</h1>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -197,10 +196,10 @@ function applyFilters() {
       <h6 class="text-muted mb-0">Статистика таблицы</h6>
     </div>
     <div class="d-flex gap-4">
-      <span><b>Всего записей:</b> {{ stats.count }}</span>
-      <span><b>Среднее значение:</b> {{ stats.avg }}</span>
-      <span><b>Максимум:</b> {{ stats.max }}</span>
-      <span><b>Минимум:</b> {{ stats.min }}</span>
+      <span><b>Всего заказов:</b> {{ stats.count }}</span>
+      <span><b>В корзинах:</b> {{ stats.in_cart }}</span>
+      <span><b>Готовится:</b> {{ stats.processing }}</span>
+      <span><b>Выполнено:</b> {{ stats.done }}</span>
     </div>
   </div>
 </div>
