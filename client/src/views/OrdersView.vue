@@ -34,10 +34,21 @@ const statusLabels = {
     2: "Выполнен",
 };
 
+const filters = ref({
+  id: '',
+  name: '',
+  phone: '',
+  status: null
+});
+
 async function fetchOrders() {
   const r = await axios.get("/api/order/", {
     params: {
-      page: page.value
+      page: page.value,
+      id: filters.value.id || undefined,
+      name: filters.value.name || undefined,
+      phone: filters.value.phone || undefined,
+      status: filters.value.status ?? undefined
     }
   });
   orders.value = r.data.results;
@@ -98,6 +109,11 @@ async function showOrderItems(order) {
   });
 
   selectedOrderItems.value = r.data.results || r.data;
+}
+
+function applyFilters() {
+  page.value = 1;
+  fetchOrders();
 }
 
 </script>
@@ -227,6 +243,21 @@ async function showOrderItems(order) {
       <b>Статус</b>
     </div>
 
+    <div class="order-item-filters" v-if="isSuperUser">
+      <input type="number" class="form-control" placeholder="Поиск №..." v-model="filters.id" @input="applyFilters">
+      <input type="text" class="form-control" placeholder="Поиск имени..." v-model="filters.name" @input="applyFilters">
+      <input type="text" class="form-control" placeholder="Поиск телефона..." v-model="filters.phone" @input="applyFilters">
+      <select class="form-select" v-model="filters.status" @change="applyFilters">
+        <option :value=null>Все</option>
+        <option :value="0">Создан</option>
+        <option :value="1">Оформлен</option>
+        <option :value="2">Выполнен</option>
+      </select>
+
+      <div></div>
+      <div></div>
+    </div>
+
     <div>
       <div 
         v-for="item in orders" 
@@ -290,7 +321,7 @@ async function showOrderItems(order) {
 
 .order-item-header {
   padding: 0.5rem;
-  margin: 1.5rem 0;
+  margin: 1rem 0;
   border: 1px solid silver;
   border-radius: 8px;
   display: grid;
@@ -303,5 +334,14 @@ async function showOrderItems(order) {
 
 .clickable-row:hover {
   background-color: #f1f4f9;
+}
+
+.order-item-filters {
+  padding: 1 0.5rem;
+  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: 1.5fr 3fr 2fr 1fr 42px 42px; 
+  align-items: center; 
+  gap: 16px;
 }
 </style>

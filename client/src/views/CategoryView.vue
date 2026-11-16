@@ -26,8 +26,16 @@ const imageToView = ref({});
 
 const stats = ref(null);
 
+const filters = ref({
+  name: ''
+});
+
 async function fetchCategories() {
-  const r = await axios.get('/api/category/');
+  const r = await axios.get('/api/category/', {
+    params: {
+      name: filters.value.name || undefined
+    }
+  });
   categories.value = r.data;
 }
 
@@ -91,6 +99,10 @@ async function categoriesAddPictureChange() {
 
 async function categoriesEditPictureChange() {
   categoryEditImageUrl.value = URL.createObjectURL(editCategoryPictureRef.value.files[0])
+}
+
+async function applyFilters() {
+  fetchCategories();
 }
 
 </script>
@@ -186,6 +198,9 @@ async function categoriesEditPictureChange() {
       </div>
     </form>
 
+    <div class="mt-3" style="max-width: 300px;">
+      <input type="text" class="form-control" placeholder="Поиск категории..." v-model="filters.name" @input="applyFilters">
+    </div>
 
     <div class="mt-3">
       <div v-for="item in categories" class="item-row">

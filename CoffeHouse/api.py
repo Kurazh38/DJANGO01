@@ -37,8 +37,21 @@ class CoffeHouseViewSet(
 ):    
     queryset = CoffeHouse.objects.all()
     serializer_class = CoffeHouseSerializer
-
     permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        name = self.request.query_params.get('name')
+        category = self.request.query_params.get('category')
+
+        if name:
+            qs = qs.filter(name__iregex=name)
+            
+        if category:
+            qs = qs.filter(group_id=category)
+            
+        return qs
 
     def get_permissions(self):
         if self.action in ('create', 'update', 'partial_update', 'destroy'):
@@ -121,6 +134,16 @@ class CategoryViewSet(
     serializer_class = CategorySerializer
     pagination_class = None
 
+    def get_queryset(self):
+            qs = super().get_queryset()
+    
+            name = self.request.query_params.get('name')
+    
+            if name:
+                qs = qs.filter(name__iregex=name)
+                
+            return qs
+
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
         avg = serializers.FloatField()
@@ -154,14 +177,26 @@ class OrderViewSet(
     def get_queryset(self):
         qs = super().get_queryset()
 
-        if self.request.user.is_superuser:
-            return qs
+        order_id = self.request.query_params.get('id')
+        name = self.request.query_params.get('name')
+        phone = self.request.query_params.get('phone')
+        status = self.request.query_params.get('status')
 
-        if self.request.user.is_authenticated:
+        if self.request.user.is_authenticated and not self.request.user.is_superuser:
             qs = qs.filter(user=self.request.user)
-            return qs
+        elif not self.request.user.is_authenticated:
+            return qs.none()
 
-        return qs.none()
+        if order_id:
+            qs = qs.filter(id=order_id)
+        if name:
+            qs = qs.filter(name__iregex=name)
+        if phone:
+            qs = qs.filter(phone__iregex=phone)
+        if status:
+            qs = qs.filter(status=status)
+
+        return qs
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -221,10 +256,13 @@ class OrderItemViewSet(
         qs = super().get_queryset()
     
         order_id = self.request.query_params.get('order')
+        product_name = self.request.query_params.get('product_name')
 
         if self.request.user.is_superuser:
             if order_id:
                 qs = qs.filter(order_id=order_id)
+            if product_name:
+                qs = qs.filter(product__name__iregex=product_name)
             return qs
 
         if self.request.user.is_authenticated:
@@ -234,6 +272,9 @@ class OrderItemViewSet(
                 qs = qs.filter(order_id=order_id)
             else:
                 qs = qs.filter(order__status=0)
+
+            if product_name:
+                qs = qs.filter(product__name__iregex=product_name)
 
             return qs
 

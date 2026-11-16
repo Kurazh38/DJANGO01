@@ -27,10 +27,17 @@ const totalCount = ref(0);
 
 const stats = ref(null);
 
+const filters = ref({
+  order: '',
+  product_name: ''
+});
+
 async function fetchOrderItems() {
   const r = await axios.get('/api/orderitem/', {
     params: {
-      page: page.value
+      page: page.value,
+      order: filters.value.order || undefined, 
+      product_name: filters.value.product_name || undefined
     }
   });
   orderItems.value = r.data.results;
@@ -104,6 +111,11 @@ async function onUpdateItem() {
 async function onCheckout() {
   await axios.post('/api/order/checkout/');
   await fetchOrderItems(); 
+}
+
+function applyFilters() {
+  page.value = 1;
+  fetchOrderItems();
 }
 
 </script>
@@ -215,6 +227,19 @@ async function onCheckout() {
       <b>Итоговая цена</b>
     </div>
 
+    <div class="order-detail-filters" v-if="isSuperUser">
+
+      <input type="number" class="form-control" placeholder="№..." v-model="filters.order" @input="applyFilters">
+
+      <input type="text" class="form-control" placeholder="Поиск товара..." v-model="filters.product_name" @input="applyFilters">
+      
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
     <div class="mt-3">
       <div v-for="item in orderItems" class="order-detail-item">
         <b>Заказ №{{ item.order?.id ?? item.order }}</b>
@@ -239,7 +264,7 @@ async function onCheckout() {
       </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-white shadow-sm rounded border" v-if="orderItems.length > 0">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-4 p-3 bg-white shadow-sm rounded border" v-if="!isSuperUser">
       <h5 class="mb-0">Итого: <b class="text-success">{{ totalPrice .toFixed(2) }} ₽</b></h5>
       
       <button class="btn btn-success" @click="onCheckout">
@@ -288,5 +313,15 @@ async function onCheckout() {
   align-items: center;
   gap: 16px;
   background-color: #f8f9fa;
+}
+
+.order-detail-filters {
+  padding: 1 0.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 3fr 1.5fr 1fr 1.5fr 42px 42px;
+  align-items: center;
+  gap: 16px;
 }
 </style>

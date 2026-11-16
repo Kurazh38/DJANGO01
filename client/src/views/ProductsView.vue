@@ -9,6 +9,7 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore();
 const {
   isSuperUser,
+  isAuthenticated
 } = storeToRefs(profileStore);
 
 onBeforeMount(() => {
@@ -36,6 +37,11 @@ const totalCount = ref(0);
 
 const stats = ref(null);
 
+const filters = ref({
+  name: '',
+  category: null
+});
+
 async function fetchCategory() {
   const r = await axios.get("/api/category/");
   category.value = r.data;
@@ -44,7 +50,11 @@ async function fetchCategory() {
 async function fetchProducts() {
     loading.value = true;
     const r = await axios.get("/api/coffehouse/", {
-        params: { page: page.value }
+        params: { 
+          page: page.value,
+          name: filters.value.name || undefined,
+          category: filters.value.category ?? undefined
+        }
     });
     products.value = r.data.results;
     totalCount.value = r.data.count;
@@ -180,6 +190,11 @@ async function addToCart(product) {
 async function removeFromCart(product) {
   await axios.post(`/api/coffehouse/${product.id}/remove-from-order/`);
   console.log(`Товар ${product.name} удален из корзины`);
+}
+
+function applyFilters() {
+  page.value = 1;
+  fetchProducts();
 }
 
 </script>
@@ -353,9 +368,33 @@ async function removeFromCart(product) {
     </div>
   </form>
 
+  <div class="d-flex gap-4 mt-3 mb-4">
+    
+    <input 
+      type="text" 
+      class="form-control" 
+      placeholder="Поиск по названию..." 
+      v-model="filters.name" 
+      @input="applyFilters"
+    >
+    
+    <select 
+      class="form-select" 
+      style="max-width: 300px;" 
+      v-model="filters.category" 
+      @change="applyFilters"
+    >
+      <option :value="null">Все категории</option>
+      <option :value="g.id" v-for="g in category" :key="g.id">
+        {{ g.name }}
+      </option>
+    </select>
+    
+  </div>
+
   <div class="products-grid mt-4">
 
-    <div v-for="item in products" :key="item.id" class="product-card bg-white shadow-sm border p-3 d-flex flex-column rounded-4">
+    <div v-for="item in products" :key="item.id" class="product-card shadow-sm border p-3 d-flex flex-column rounded-4">
       
       <div class="text-center mb-3" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
         <img 
@@ -377,7 +416,7 @@ async function removeFromCart(product) {
       <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
         <b class="text-success fs-5">{{ Number(item.price).toFixed(2) }} ₽</b>
         
-        <div class="d-flex gap-1">
+        <div class="d-flex gap-1" v-if="isAuthenticated">
           <button class="btn btn-outline-success" @click="addToCart(item)" title="Добавить в корзину">
             <i class="bi bi-cart-plus"></i> +
           </button>
