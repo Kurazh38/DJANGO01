@@ -38,6 +38,8 @@ const totalCount = ref(0);
 
 const stats = ref(null);
 
+const orderItems = ref([]);
+
 const filters = ref({
   name: '',
   category: null
@@ -65,6 +67,11 @@ async function fetchStats() {
     stats.value = r.data;
 }
 
+async function fetchOrderItems() {
+  const r = await axios.get('/api/order/last-order/');
+  orderItems.value = r.data;
+}
+
 const pagesCount = computed(() => {
     return Math.ceil(totalCount.value / pageItemsCount.value);
 });
@@ -77,6 +84,7 @@ onBeforeMount(async () => {
     await fetchStats();
     await fetchProducts();
     await fetchCategory();
+    await fetchOrderItems();
 })
 
 function openCarousel(item) {
@@ -129,7 +137,7 @@ async function onRemoveClick(product) {
   await fetchProducts();
 }
 
-async function onProductEditClick(product) {
+function onProductEditClick(product) {
   productToEdit.value = { ...product,
     group: product.group?.id ?? null,
   };
@@ -183,6 +191,7 @@ function productsEditPictureChange() {
 
 async function addToCart(product) {
   await axios.post(`/api/coffehouse/${product.id}/add-to-order/`);
+  await fetchOrderItems();
   toast.success(`Товар "${product.name}" добавлен в корзину!`, {
     position: 'bottom-right',
     autoClose: 2000,
@@ -191,11 +200,21 @@ async function addToCart(product) {
 
 async function removeFromCart(product) {
   await axios.post(`/api/coffehouse/${product.id}/remove-from-order/`);
+  await fetchOrderItems();
   toast.info(`Товар "${product.name}" удален из корзины.`, {
     position: 'bottom-right',
     autoClose: 2000,
   });
 }
+
+function getQuantityInCart(id) {
+  for (const item of orderItems.value) {
+      if (item.product == id) {
+        return item.quantity;
+      }
+    }
+  return 0;
+} 
 
 function applyFilters() {
   page.value = 1;
@@ -400,6 +419,14 @@ function applyFilters() {
   <div class="products-grid mt-4">
 
     <div v-for="item in products" :key="item.id" class="product-card shadow-sm border p-3 d-flex flex-column rounded-4">
+    
+      <div class="d-flex justify-content-start mb-2" style="min-height: 28px;" v-if="!isSuperUser">
+        <span v-if="getQuantityInCart(item.id) > 0" class="badge rounded-pill bg-success shadow-sm px-3 py-2">
+          В корзине
+          <span v-if="getQuantityInCart(item.id) > 1">({{ getQuantityInCart(item.id) }})
+          </span>
+        </span>
+      </div>
       
       <div class="text-center mb-3" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
         <img 

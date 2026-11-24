@@ -250,7 +250,7 @@ class OrderViewSet(
                 F("orderitem__product__price") * F("orderitem__quantity"),
                 output_field = FloatField()
             )
-        )
+        ).order_by('id')
 
         wb = openpyxl.Workbook()
         ws = wb.active
