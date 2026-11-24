@@ -3,8 +3,11 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import pagination
-from django.db.models import Avg, Count, Max, Min, Sum, F, Q
+from django.db.models import Avg, Count, Max, Min, Sum, F, Q, FloatField
 from rest_framework import serializers
+import openpyxl
+from openpyxl.styles import Font
+from django.http import HttpResponse
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
@@ -102,13 +105,13 @@ class CoffeHouseViewSet(
             order_item.quantity += 1
             order_item.save()
 
-        return Response({"status": "added", "quantity": order_item.quantity})
+        return Response()
 
     @action(detail=True, methods=['POST'], url_path='remove-from-order')
     def remove_from_order(self, request, *args, **kwargs):
         order = Order.objects.filter(user=request.user, status=0).first()
         if not order:
-            return Response({"error": "Корзина пуста"}, status=400)
+            return Response()
 
         order_item = OrderItem.objects.filter(order=order, product=self.get_object()).first()
         
@@ -119,7 +122,7 @@ class CoffeHouseViewSet(
             else:
                 order_item.delete()
                 
-        return Response({"status": "removed"})
+        return Response()
 
     
 class CategoryViewSet(
@@ -233,12 +236,71 @@ class OrderViewSet(
         order = Order.objects.filter(user=request.user, status=0).first()
         
         if not order:
-            return Response({"error": "Корзина пуста"}, status=400)
+            return Response()
 
         order.status = 1
         order.save()
 
-        return Response({"status": "checked out"})
+        return Response()
+
+    @action(detail=False, url_path='export-excel', methods=['GET'], permission_classes=[IsAdminUser])
+    def export_excel(self, request, *args, **kwargs):
+        orders = self.get_queryset().annotate(
+            total_price=Sum(
+                F("orderitem__product__price") * F("orderitem__quantity"),
+                output_field = FloatField()
+            )
+        )
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Отчет по заказам"
+
+        status_map = {
+            0: "Создан",
+            1: "Оформлен",
+            2: "Выполнен"
+        }
+
+        headers = ["№ Заказа", "Клиент", "Телефон", "Статус", "Сумма заказа"]
+        ws.append(headers)
+
+        for cell in ws[1]:
+            cell.font = Font(bold=True)
+
+        total_revenue = 0
+        order_count = 0
+
+        for order in orders:
+            price = order.total_price or 0
+            total_revenue += price
+            order_count += 1
+
+            ws.append([
+                order.id,
+                order.name,
+                order.phone or "-",
+                status_map.get(order.status, "Неизвестно"),
+                round(price, 2)
+            ])
+
+        ws.append([])
+        avg_check = round(total_revenue / order_count, 2) if order_count > 0 else 0
+
+        ws.append(["Итого заказов:", order_count]) 
+        ws.append(["Общая выручка:", round(total_revenue, 2)])
+        ws.append(["Средний чек:", avg_check])
+
+        column_widths = {'A': 15, 'B': 15, 'C': 18, 'D': 15, 'E': 11}
+        for col, width in column_widths.items():
+            ws.column_dimensions[col].width = width
+
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = 'attachment; filename=orders_report.xlsx'
+        wb.save(response)
+        return response
 
 class OrderItemViewSet(
     mixins.CreateModelMixin,

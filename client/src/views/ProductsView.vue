@@ -19,7 +19,6 @@ onBeforeMount(() => {
 })
 
 const products = ref([]);
-const loading = ref(false);
 
 const productToAdd = ref({});
 const productToEdit = ref({});
@@ -50,7 +49,6 @@ async function fetchCategory() {
 }
 
 async function fetchProducts() {
-    loading.value = true;
     const r = await axios.get("/api/coffehouse/", {
         params: { 
           page: page.value,
@@ -60,7 +58,6 @@ async function fetchProducts() {
     });
     products.value = r.data.results;
     totalCount.value = r.data.count;
-    loading.value = false;
 }
 
 async function fetchStats() {

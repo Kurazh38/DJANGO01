@@ -116,6 +116,28 @@ function applyFilters() {
   fetchOrders();
 }
 
+async function exportToExcel() {
+  const r = await axios.get('/api/order/export-excel/', {
+    params: {
+      id: filters.value.id || undefined,
+      name: filters.value.name || undefined,
+      phone: filters.value.phone || undefined,
+      status: filters.value.status ?? undefined
+    },
+    responseType: 'blob'
+  });
+
+  const url = window.URL.createObjectURL(new Blob([r.data]));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', 'orders_report.xlsx');
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
 </script>
 
 <template>
@@ -195,11 +217,15 @@ function applyFilters() {
     <div>
       <h6 class="text-muted mb-0">Статистика таблицы</h6>
     </div>
-    <div class="d-flex gap-4">
+
+    <div class="d-flex gap-4 align-items-center">
       <span><b>Всего заказов:</b> {{ stats.count }}</span>
       <span><b>В корзинах:</b> {{ stats.in_cart }}</span>
       <span><b>Готовится:</b> {{ stats.processing }}</span>
       <span><b>Выполнено:</b> {{ stats.done }}</span>
+      <button v-if="isSuperUser" class="btn btn-success" @click="exportToExcel">
+        <i class="bi bi-file-earmark-excel"></i> Выгрузить в Excel
+      </button>
     </div>
   </div>
 </div>
