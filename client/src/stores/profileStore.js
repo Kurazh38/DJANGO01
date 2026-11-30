@@ -8,6 +8,7 @@ const useProfileStore = defineStore('profileStore', () => {
     const isAuthenticated = ref(false);
     const userName = ref(null);
     const isSuperUser = ref(false);
+    const otpGood = ref(false);
 
     async function fetchMe(){
         const r = await axios.get('/api/profile/me/');
@@ -15,6 +16,21 @@ const useProfileStore = defineStore('profileStore', () => {
         isAuthenticated.value = r.data.is_authenticated;
         userName.value = r.data.is_authenticated ? r.data.username : null;
         isSuperUser.value = r.data.is_superuser;
+        otpGood.value = Boolean(r.data.otp_good);
+    }
+
+    async function fetchOtpStatus() {
+        const r = await axios.get('/api/profile/otp-status/');
+        otpGood.value = r.data.otp_good;
+    }
+
+    async function otpLogin(key) {
+        const r = await axios.post('/api/profile/otp-login/', {
+            key: key,
+        });
+
+        otpGood.value = r.data.success;
+        return r.data.success;
     }
 
     async function login(username, password) {
@@ -26,7 +42,8 @@ const useProfileStore = defineStore('profileStore', () => {
     }
 
     async function logout() {
-        await axios.post('/api/profile/logout/')
+        await axios.post('/api/profile/logout/');
+        otpGood.value = false;
         fetchMe();
     }
 
@@ -38,9 +55,12 @@ const useProfileStore = defineStore('profileStore', () => {
         isAuthenticated,
         userName,
         isSuperUser,
+        otpGood,
         fetchMe,
+        fetchOtpStatus,
+        otpLogin,
         login,
-        logout
+        logout,
     }
 
 })

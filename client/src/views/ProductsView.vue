@@ -11,7 +11,8 @@ import 'vue3-toastify/dist/index.css';
 const profileStore = useProfileStore();
 const {
   isSuperUser,
-  isAuthenticated
+  isAuthenticated,
+  otpGood,
 } = storeToRefs(profileStore);
 
 onBeforeMount(() => {
@@ -100,7 +101,7 @@ function openCarousel(item) {
 
 async function onProductAdd() {
   const formData = new FormData();
-  const files = productPictureRef.value?.files || [];
+  const files = productPictureRef.value.files;
 
   formData.set('name', productToAdd.value.name);
   formData.set('group', productToAdd.value.group);
@@ -127,7 +128,7 @@ async function onProductAdd() {
   }
 
   productToAdd.value.name = '';
-  if (productPictureRef.value) productPictureRef.value.value = '';
+  productPictureRef.value.value = '';
   productAddImageUrl.value = '';
   await fetchProducts();
 }
@@ -139,14 +140,14 @@ async function onRemoveClick(product) {
 
 function onProductEditClick(product) {
   productToEdit.value = { ...product,
-    group: product.group?.id ?? null,
+    group: product.group.id,
   };
   productEditImageUrl.value = product.image;
 }
 
 async function onUpdateProduct() {
   const formData = new FormData();
-  const files = editProductPictureRef.value?.files || []; 
+  const files = editProductPictureRef.value.files; 
 
   formData.set('name', productToEdit.value.name);
   formData.set('price', productToEdit.value.price);
@@ -171,20 +172,20 @@ async function onUpdateProduct() {
     await axios.patch(`/api/coffehouse/${productToEdit.value.id}/`, { pictures: pictureIds });
   }
 
-  if (editProductPictureRef.value) editProductPictureRef.value.value = '';
+  editProductPictureRef.value.value = '';
   await fetchProducts();
 }
 
 function productsAddPictureChange() {
   const files = productPictureRef.value?.files;
-  if (files && files.length > 0) {
+  if (files.length > 0) {
     productAddImageUrl.value = URL.createObjectURL(files[0]);
   }
 }
 
 function productsEditPictureChange() {
   const files = editProductPictureRef.value?.files;
-  if (files && files.length > 0) {
+  if (files.length > 0) {
     productEditImageUrl.value = URL.createObjectURL(files[0]);
   }
 }
@@ -458,7 +459,7 @@ function applyFilters() {
         </div>
       </div>
       
-      <div v-if="isSuperUser" class="d-flex gap-2 mt-3">
+      <div v-if="isSuperUser && otpGood" class="d-flex gap-2 mt-3">
         <button class="btn btn-success btn-sm w-100" @click="onProductEditClick(item)" data-bs-toggle="modal" data-bs-target="#editProductModal">
           <i class="bi bi-pen-fill"></i>
         </button>
@@ -469,49 +470,6 @@ function applyFilters() {
     
     </div>
   </div> 
-
-  <!-- <div>
-    <div v-for="item in products" class="product-item">
-      <b>{{ item.name }}</b> 
-      <b>{{ item.price }} ₽</b>
-      <b>{{ item.group.name }}</b>
-
-      <div style="min-height: 60px; display: flex; align-items: center;">
-        <img 
-          v-if="item.image"
-          :src="item.image" 
-          style="max-height: 60px; cursor: pointer;" 
-          alt="" 
-          data-bs-toggle="modal" 
-          data-bs-target="#carouselModal" 
-          @click="openCarousel(item)"
-        >
-      </div>
-
-      <div class="d-flex gap-1">
-        <button class="btn btn-outline-success btn-sm" @click="addToCart(item)" title="Добавить в корзину">
-          <i class="bi bi-cart-plus"></i> +
-        </button>
-        <button class="btn btn-outline-danger btn-sm" @click="removeFromCart(item)" title="Удалить из корзины">
-          <i class="bi bi-cart-dash"></i> -
-        </button>
-      </div>
-      
-      <button
-        v-if="isSuperUser"
-        class="btn btn-success"
-        @click="onProductEditClick(item)"
-        data-bs-toggle="modal"
-        data-bs-target="#editProductModal">
-        <i class="bi bi-pen-fill"></i>
-      </button>
-
-      <button v-if="isSuperUser" class="btn btn-danger" @click="onRemoveClick(item)">
-        <i class="bi bi-x"></i>
-      </button>
-    
-    </div>
-  </div> -->
 
   <nav aria-label="Page navigation example" class="mt-4">
     <ul class="pagination justify-content-center">

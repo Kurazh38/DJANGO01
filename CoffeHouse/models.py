@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
+import pyotp
 
 class Profile(models.Model):
     class Role(models.IntegerChoices):
@@ -11,9 +12,10 @@ class Profile(models.Model):
 
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True)
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
+    otp_key = models.CharField("Ключ 2FA", max_length=32, default=pyotp.random_base32, blank=True)
 
     def __str__(self):
-        return self.user.username if self.user else f"Profile {self.id}"
+        return self.user.username
 
 @receiver(post_save, sender=User)
 def on_user_create(sender, instance, created, *args, **kwargs):

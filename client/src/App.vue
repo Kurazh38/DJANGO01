@@ -1,23 +1,107 @@
 <script setup>
+import { ref } from 'vue';
 import useProfileStore from './stores/profileStore';
 import { storeToRefs } from 'pinia';
+import { toast } from 'vue3-toastify';
+import 'vue3-toastify/dist/index.css';
 
 const profileStore = useProfileStore();
 const {
   isAuthenticated, 
   userName,
   isSuperUser,
+  otpGood,
 } = storeToRefs(profileStore);
 
+const otpCode = ref('');
+const otpError = ref('');
+const closeOtpModalBtn = ref(null);
 
 async function onLogoutButtonClick(){
   profileStore.logout();
 }
 
+async function onOpenOtpModal() {
+  otpCode.value = '';
+  otpError.value = '';
+  await profileStore.fetchOtpStatus();
+}
+
+async function onOtpSubmit() {
+  otpError.value = '';
+  const success = await profileStore.otpLogin(otpCode.value);
+
+  if (success) {
+    otpCode.value = '';
+    closeOtpModalBtn.value.click();
+    toast.success('2FA успешно подтверждена!', {
+      position: 'bottom-right',
+      autoClose: 2000,
+    });
+  } else {
+    otpError.value = 'Неверный код. Проверьте ввод и попробуйте снова.';
+  }
+}
 
 </script>
 
 <template>
+
+  <div class="modal fade" id="otpModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            Подтверждение 2FA
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+            ref="closeOtpModalBtn"
+          ></button>
+        </div>
+
+        <form @submit.prevent="onOtpSubmit">
+          <div class="modal-body">
+            <p class="text-muted small mb-3">
+              Введите 6-значный код для доступа к редактированию, удалению и расширенным возможностям администратора.
+            </p>
+
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              class="form-control form-control-lg text-center fw-bold otp-input"
+              placeholder="000000"
+              v-model="otpCode"
+              required
+            />
+
+            <div v-if="otpError" class="alert alert-danger py-2 px-3 mt-3 mb-0 small">
+              {{ otpError }}
+            </div>
+
+            <div v-if="otpGood && !otpError" class="alert alert-success py-2 px-3 mt-3 mb-0 small">
+              2FA уже активна.
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+              Отмена
+            </button>
+            <button type="submit" class="btn btn-primary btn-sm">
+              Подтвердить
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
   <div class="container">
       <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="container-fluid">
@@ -50,7 +134,7 @@ async function onLogoutButtonClick(){
                 <router-link class="nav-link" to="/orderItems" v-if="isSuperUser"> Детали Заказа </router-link>
               </li>
               <li class="nav-item">
-                  <router-link class="nav-link" to="/clients" v-if="isSuperUser">Клиенты</router-link>
+                  <router-link class="nav-link" to="/clients" v-if="isSuperUser && otpGood">Клиенты</router-link>
               </li>
               <li class="nav-item" v-if="!isAuthenticated">
                 <router-link class="nav-link" to="/login"> Войти </router-link>
@@ -58,6 +142,19 @@ async function onLogoutButtonClick(){
             </ul>
 
             Авторизован: {{ userName || 'не авторизован' }} 
+
+            <button
+              v-if="isSuperUser"
+              type="button"
+              class="btn btn-sm"
+              :class="otpGood ? 'btn-success' : 'btn-warning'"
+              data-bs-toggle="modal"
+              data-bs-target="#otpModal"
+              @click="onOpenOtpModal"
+            >
+              <i :class="otpGood ? 'bi bi-shield-check' : 'bi bi-shield-lock'"></i>
+              {{ otpGood ? '2FA активна' : 'Подтвердить 2FA' }}
+            </button>
 
             <div v-if="!isSuperUser">
               <router-link class="btn btn-outline-success btn-sm bi bi-cart" to="orderItems"> Корзина</router-link> 

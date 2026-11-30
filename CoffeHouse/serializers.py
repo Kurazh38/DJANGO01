@@ -57,3 +57,6 @@ class ClientSerializer(serializers.ModelSerializer):
         
     def get_role_id(self, instance):
         return instance.profile.role
+
+class OTPSerializer(serializers.Serializer):
+    key = serializers.CharField()

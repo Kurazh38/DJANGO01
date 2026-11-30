@@ -8,17 +8,27 @@ from rest_framework import serializers
 import openpyxl
 from openpyxl.styles import Font
 from django.http import HttpResponse
+import pyotp
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
-from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly
+from django.core.cache import cache
+from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly, IsAuthenticated, BasePermission
 
 
 
 from coffehouse.models import CoffeHouse, Category, Order, OrderItem, Picture, Profile
-from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer, PictureSerializer, ClientSerializer
+from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer, PictureSerializer, ClientSerializer, OTPSerializer
+
+class OTPRequired(BasePermission):
+    def has_permission(self, request, view):
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and cache.get(f'otp_good_{request.user.id}', False)
+        )
 
 class ClientsViewSet(
     mixins.ListModelMixin,
@@ -28,6 +38,7 @@ class ClientsViewSet(
     queryset = User.objects.filter(profile__role=2).select_related('profile')
     serializer_class = ClientSerializer
     pagination_class = pagination.PageNumberPagination
+    permission_classes = [IsAdminUser, OTPRequired]
 
 
 class CoffeHouseViewSet(
@@ -57,7 +68,9 @@ class CoffeHouseViewSet(
         return qs
 
     def get_permissions(self):
-        if self.action in ('create', 'update', 'partial_update', 'destroy'):
+        if self.action in ('update', 'partial_update', 'destroy'):
+            return [IsAdminUser(), OTPRequired()]
+        if self.action == 'create':
             return [IsAdminUser()]
         return super().get_permissions()
 
@@ -137,15 +150,22 @@ class CategoryViewSet(
     serializer_class = CategorySerializer
     pagination_class = None
 
+    def get_permissions(self):
+        if self.action in ('update', 'partial_update', 'destroy'):
+            return [IsAdminUser(), OTPRequired()]
+        if self.action == 'create':
+            return [IsAdminUser()]
+        return super().get_permissions()
+
     def get_queryset(self):
-            qs = super().get_queryset()
+        qs = super().get_queryset()
     
-            name = self.request.query_params.get('name')
+        name = self.request.query_params.get('name')
     
-            if name:
-                qs = qs.filter(name__iregex=name)
+        if name:
+            qs = qs.filter(name__iregex=name)
                 
-            return qs
+        return qs
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -176,6 +196,13 @@ class OrderViewSet(
 ):    
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
+
+    def get_permissions(self):
+        if self.action in ('update', 'partial_update', 'destroy'):
+            return [IsAdminUser(), OTPRequired()]
+        if self.action == 'create':
+            return [IsAdminUser()]
+        return super().get_permissions()
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -223,6 +250,9 @@ class OrderViewSet(
     '/api/order/last-order'
     @action(detail=False, url_path='last-order', methods=['GET'])
     def get_last_order(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return Response([])
+
         order = Order.objects.filter(user=request.user, status=0).first()
         if not order:
             return Response([])
@@ -243,7 +273,7 @@ class OrderViewSet(
 
         return Response()
 
-    @action(detail=False, url_path='export-excel', methods=['GET'], permission_classes=[IsAdminUser])
+    @action(detail=False, url_path='export-excel', methods=['GET'], permission_classes=[IsAdminUser, OTPRequired])
     def export_excel(self, request, *args, **kwargs):
         orders = self.get_queryset().annotate(
             total_price=Sum(
@@ -314,6 +344,13 @@ class OrderItemViewSet(
     serializer_class = OrderItemSerializer
     filterset_fields = ['order']
 
+    def get_permissions(self):
+        if self.action in ('update', 'partial_update', 'destroy'):
+            return [IsAdminUser(), OTPRequired()]
+        if self.action == 'create':
+            return [IsAdminUser()]
+        return super().get_permissions()
+
     def get_queryset(self):
         qs = super().get_queryset()
     
@@ -364,6 +401,13 @@ class PictureViewSet(viewsets.ModelViewSet):
     queryset = Picture.objects.all()
     serializer_class = PictureSerializer
 
+    def get_permissions(self):
+        if self.action in ('update', 'partial_update', 'destroy'):
+            return [IsAdminUser(), OTPRequired()]
+        if self.action == 'create':
+            return [IsAdminUser()]
+        return super().get_permissions()
+
 class ProfileViewSet(GenericViewSet):
     queryset = Profile.objects.all()
 
@@ -379,6 +423,7 @@ class ProfileViewSet(GenericViewSet):
                 "id": self.request.user.id,
                 "role": self.request.user.profile.role,
                 "is_superuser": self.request.user.is_superuser,
+                "otp_good": cache.get(f'otp_good_{self.request.user.id}', False),
             })
 
         return Response(data=data)
@@ -406,3 +451,32 @@ class ProfileViewSet(GenericViewSet):
         return Response({
             'success': success
         }, status_code)
+
+    @action(detail=False, url_path='otp-login', methods=['POST'], permission_classes=[IsAuthenticated], serializer_class=OTPSerializer)
+    def otp_login(self, request, *args, **kwargs):
+        totp = pyotp.TOTP(self.request.user.profile.otp_key)
+
+        serializer = self.get_serializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+
+        success = False
+        if totp.now() == serializer.validated_data['key']:
+            cache.set(f'otp_good_{self.request.user.id}', True, 60)
+            success = True
+
+        return Response({
+            'success': success
+        })
+
+    @action(detail=False, url_path='otp-status', methods=['GET'], permission_classes=[IsAuthenticated])
+    def get_otp_status(self, request, *args, **kwargs):
+        otp_good = cache.get(f'otp_good_{self.request.user.id}', False)
+        return Response({
+            'otp_good': otp_good
+        })
+
+    @action(detail=False, url_path='otp-required', methods=['GET'], permission_classes=[OTPRequired])
+    def page_with_otp_required(self, request, *args, **kwargs):
+        return Response({
+            'success': True
+        })

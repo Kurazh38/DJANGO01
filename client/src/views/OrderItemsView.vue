@@ -8,6 +8,7 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore();
 const {
   isSuperUser,
+  otpGood,
 } = storeToRefs(profileStore);
 
 onBeforeMount(() => {
@@ -94,8 +95,8 @@ async function onRemoveClick(item) {
 function onItemEditClick(item) {
   itemToEdit.value = {
     ...item,
-    order: item.order?.id ?? item.order,
-    product: item.product?.id ?? item.product,
+    order: item.order,
+    product: item.product,
   };
 }
 
@@ -241,14 +242,14 @@ function applyFilters() {
 
     <div class="mt-3">
       <div v-for="item in orderItems" class="order-detail-item">
-        <b>Заказ №{{ item.order?.id ?? item.order }}</b>
+        <b>Заказ №{{ item.order }}</b>
         <b>{{ item.product_name}}</b>
         <span class="text-muted">{{ item.product_price }} ₽/шт.</span>
         <b>{{ item.quantity }} шт.</b>
         <b class="text-success">{{ item.product_price * item.quantity }} ₽</b>
 
         <button
-          v-if="isSuperUser"
+          v-if="isSuperUser && otpGood"
           class="btn btn-success"
           @click="onItemEditClick(item)"
           data-bs-toggle="modal"
@@ -257,7 +258,7 @@ function applyFilters() {
           <i class="bi bi-pen-fill"></i>
         </button>
 
-        <button v-if="isSuperUser" class="btn btn-danger" @click="onRemoveClick(item)">
+        <button v-if="isSuperUser && otpGood" class="btn btn-danger" @click="onRemoveClick(item)">
           <i class="bi bi-x"></i>
         </button>
       </div>

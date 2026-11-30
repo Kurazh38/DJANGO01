@@ -8,6 +8,7 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore();
 const {
   isSuperUser,
+  otpGood,
 } = storeToRefs(profileStore);
 
 onBeforeMount(() => {
@@ -78,7 +79,7 @@ function onCategoryEditClick(category) {
 async function onUpdateCategory() {
   const formData = new FormData();
 
-  if (editCategoryPictureRef.value?.files?.[0]) {
+  if (editCategoryPictureRef.value.files[0]) {
     formData.append('image', editCategoryPictureRef.value.files[0]);
   }
 
@@ -215,11 +216,12 @@ async function applyFilters() {
           @click="onCategoryEditClick(item)"
           data-bs-toggle="modal"
           data-bs-target="#editCategoryModal"
+          v-if="otpGood"
         >
           <i class="bi bi-pen-fill"></i>
         </button>
 
-        <button class="btn btn-danger" @click="onRemoveClick(item)">
+        <button class="btn btn-danger" @click="onRemoveClick(item)" v-if="otpGood">
           <i class="bi bi-x"></i>
         </button>
       </div>

@@ -9,6 +9,7 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore();
 const {
   isSuperUser,
+  otpGood
 } = storeToRefs(profileStore);
 
 onBeforeMount(() => {
@@ -108,7 +109,7 @@ async function showOrderItems(order) {
     }
   });
 
-  selectedOrderItems.value = r.data.results || r.data;
+  selectedOrderItems.value = r.data.results;
 }
 
 function applyFilters() {
@@ -223,7 +224,7 @@ async function exportToExcel() {
       <span><b>В корзинах:</b> {{ stats.in_cart }}</span>
       <span><b>Готовится:</b> {{ stats.processing }}</span>
       <span><b>Выполнено:</b> {{ stats.done }}</span>
-      <button v-if="isSuperUser" class="btn btn-success" @click="exportToExcel">
+      <button v-if="isSuperUser && otpGood" class="btn btn-success" @click="exportToExcel">
         <i class="bi bi-file-earmark-excel"></i> Выгрузить в Excel
       </button>
     </div>
@@ -297,7 +298,7 @@ async function exportToExcel() {
         <span class="badge bg-secondary">{{ statusLabels[item.status]}}</span>
 
         <button
-          v-if="isSuperUser"
+          v-if="isSuperUser && otpGood"
           class="btn btn-success"
           @click.stop="onOrderEditClick(item)"
           data-bs-toggle="modal"
@@ -306,7 +307,7 @@ async function exportToExcel() {
           <i class="bi bi-pen-fill"></i>
         </button>
 
-        <button v-if="isSuperUser" class="btn btn-danger" @click.stop="onRemoveClick(item)">
+        <button v-if="isSuperUser && otpGood" class="btn btn-danger" @click.stop="onRemoveClick(item)">
           <i class="bi bi-x"></i>
         </button>
       </div>
