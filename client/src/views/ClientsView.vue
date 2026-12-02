@@ -7,10 +7,8 @@ const totalCount = ref(0)
 
 const page = ref(1);
 const pageItemsCount = ref(10);
-const loading = ref(false)
 
 async function fetchClients() {
-    loading.value = true;
     let r = await axios.get(`/api/clients/`, {
         params: {
             page: page.value,
@@ -18,7 +16,6 @@ async function fetchClients() {
     })
     clients.value = r.data.results;
     totalCount.value = r.data.count;
-    loading.value = false;
 }
 
 const pagesCount = computed(() => {
@@ -36,10 +33,10 @@ watch(page, () => {
 onBeforeMount(() => {
     fetchClients();
 })
+
 </script>
 
 <template>
-<div v-if="loading">Гружу данные</div>
 <table class="table">
   <thead>
     <tr>

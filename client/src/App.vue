@@ -1,9 +1,11 @@
 <script setup>
 import { ref } from 'vue';
 import useProfileStore from './stores/profileStore';
+import QrcodeVue from 'qrcode.vue';
 import { storeToRefs } from 'pinia';
 import { toast } from 'vue3-toastify';
 import 'vue3-toastify/dist/index.css';
+import axios from 'axios';
 
 const profileStore = useProfileStore();
 const {
@@ -16,6 +18,7 @@ const {
 const otpCode = ref('');
 const otpError = ref('');
 const closeOtpModalBtn = ref(null);
+const totp_url = ref('');
 
 async function onLogoutButtonClick(){
   profileStore.logout();
@@ -24,6 +27,7 @@ async function onLogoutButtonClick(){
 async function onOpenOtpModal() {
   otpCode.value = '';
   otpError.value = '';
+  totp_url.value = '';
   await profileStore.fetchOtpStatus();
 }
 
@@ -41,6 +45,11 @@ async function onOtpSubmit() {
   } else {
     otpError.value = 'Неверный код. Проверьте ввод и попробуйте снова.';
   }
+}
+
+async function onGenerateClick() {
+  const r = await axios.get('/api/profile/otp-url/');
+  totp_url.value = r.data.url;
 }
 
 </script>
@@ -68,6 +77,15 @@ async function onOtpSubmit() {
             <p class="text-muted small mb-3">
               Введите 6-значный код для доступа к редактированию, удалению и расширенным возможностям администратора.
             </p>
+
+            <div class="d-grid gap-2 mb-3">
+              <button type="button" @click="onGenerateClick" class="btn btn-primary btn-sm">
+                Показать QR-код
+              </button>
+              <div v-if="totp_url" class="text-center">
+                <QrcodeVue :size="220" :value="totp_url" />
+              </div>
+            </div>
 
             <input
               type="text"

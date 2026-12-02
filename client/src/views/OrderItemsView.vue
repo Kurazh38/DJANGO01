@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onBeforeMount, watch, computed } from 'vue';
 import axios from 'axios';
-import Cookies from 'js-cookie';
 import useProfileStore from '../stores/profileStore';
 import { storeToRefs } from 'pinia';
 
@@ -10,10 +9,6 @@ const {
   isSuperUser,
   otpGood,
 } = storeToRefs(profileStore);
-
-onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get('csrftoken');
-});
 
 const orderItems = ref([]);
 const orders = ref([]);

@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
-import Cookies from 'js-cookie';
 import useProfileStore from '../stores/profileStore';
 import { storeToRefs } from 'pinia';
 
@@ -10,10 +9,6 @@ const {
   isSuperUser,
   otpGood,
 } = storeToRefs(profileStore);
-
-onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get('csrftoken');
-});
 
 const categories = ref([]);
 const categoryToAdd = ref({});
@@ -51,7 +46,6 @@ onBeforeMount(async () => {
 });
 
 async function onCategoryAdd() {
-
   const formData = new FormData();
 
   formData.append('image', categoryPictureRef.value.files[0]);

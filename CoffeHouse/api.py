@@ -17,8 +17,6 @@ from django.contrib.auth import authenticate
 from django.core.cache import cache
 from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly, IsAuthenticated, BasePermission
 
-
-
 from coffehouse.models import CoffeHouse, Category, Order, OrderItem, Picture, Profile
 from coffehouse.serializers import CoffeCreateHouseSerializer, CoffeHouseSerializer, CategorySerializer, OrderSerializer, OrderItemSerializer, PictureSerializer, ClientSerializer, OTPSerializer
 
@@ -479,4 +477,12 @@ class ProfileViewSet(GenericViewSet):
     def page_with_otp_required(self, request, *args, **kwargs):
         return Response({
             'success': True
+        })
+
+    @action(detail=False, url_path='otp-url', methods=['GET'], permission_classes=[IsAuthenticated])
+    def get_otp_url(self, request, *args, **kwargs):
+        k = pyotp.TOTP(self.request.user.profile.otp_key)
+        url = k.provisioning_uri(name=self.request.user.username, issuer_name="MiHart Coffee")
+        return Response({
+            "url": url
         })
