@@ -18,7 +18,6 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from tutorial import settings
 from debug_toolbar.toolbar import debug_toolbar_urls
 
 from coffehouse.api import CoffeHouseViewSet, CategoryViewSet, OrderViewSet, OrderItemViewSet, PictureViewSet, ProfileViewSet, ClientsViewSet

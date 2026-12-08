@@ -155,7 +155,7 @@ async function onUpdateProduct() {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 
-  if (files.length > 0) {
+  if (files.length > 1) {
     const pictureIds = [];
     for (let i = 1; i < files.length; i++) {
       const picData = new FormData();
@@ -487,18 +487,6 @@ function applyFilters() {
 </template>
 
 <style scoped>
-.product-item {
-  padding: 0.5rem;
-  margin: 0.5rem 0;
-  border: 1px solid silver;
-  border-radius: 8px;
-  display: grid;
-  grid-template-columns: 3fr 1fr 2fr 120px 105px 42px 42px;
-  align-content: center;
-  align-items: center; 
-  gap: 16px;
-}
-
 .products-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); 

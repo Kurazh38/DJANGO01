@@ -52,7 +52,6 @@ onBeforeMount(() => {
       <td>{{c.last_name}} {{ c.first_name }}</td>
       <td>{{c.role_id}}</td>
       <td>{{c.username}}</td>
-      <td></td>
     </tr>
   </tbody>
 </table>

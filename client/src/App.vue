@@ -178,11 +178,9 @@ async function onGenerateClick() {
               <router-link class="btn btn-outline-success btn-sm bi bi-cart" to="orderItems"> Корзина</router-link> 
             </div>
 
-            <form role="search">
-              <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
-                Выйти
-              </button>
-            </form>
+            <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
+              Выйти
+            </button>
 
             <ul class="navbar-nav" v-if="isSuperUser">
               <li class="nav-item dropdown">

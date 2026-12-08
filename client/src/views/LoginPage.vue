@@ -2,7 +2,6 @@
 import useProfileStore from '../stores/profileStore';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
-import axios from 'axios';
 
 const profileStore = useProfileStore();
 const {
@@ -30,7 +29,7 @@ async function onLoginClick(){
                 <label class="form-label">Пароль</label>
                 <input v-model="password" required type="password" class="form-control">
             </div>
-            <button @click="onLoginClick" class="btn btn-outline-success">Войти</button>
+            <button type="submit" class="btn btn-outline-success">Войти</button>
         </form>
     </div>
 </template>
