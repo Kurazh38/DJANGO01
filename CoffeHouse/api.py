@@ -7,7 +7,8 @@ from django.db.models import Avg, Count, Max, Min, Sum, F, Q, FloatField
 from rest_framework import serializers
 import openpyxl
 from openpyxl.styles import Font
-from django.http import HttpResponse
+import io
+from django.http import FileResponse
 import pyotp
 
 from django.contrib.auth.models import User
@@ -323,12 +324,15 @@ class OrderViewSet(
         for col, width in column_widths.items():
             ws.column_dimensions[col].width = width
 
-        response = HttpResponse(
-            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+
+        return FileResponse(
+            buffer,
+            as_attachment=True,
+            filename="orders_report.xlsx"
         )
-        response['Content-Disposition'] = 'attachment; filename=orders_report.xlsx'
-        wb.save(response)
-        return response
 
 class OrderItemViewSet(
     mixins.CreateModelMixin,

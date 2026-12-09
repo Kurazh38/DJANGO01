@@ -112,27 +112,19 @@ function applyFilters() {
   fetchOrders();
 }
 
-async function exportToExcel() {
-  const r = await axios.get('/api/order/export-excel/', {
-    params: {
-      id: filters.value.id || undefined,
-      name: filters.value.name || undefined,
-      phone: filters.value.phone || undefined,
-      status: filters.value.status ?? undefined
-    },
-    responseType: 'blob'
-  });
+const excelUrl = computed(() => {
+  const params = new URLSearchParams();
 
-  const url = window.URL.createObjectURL(new Blob([r.data]));
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', 'orders_report.xlsx');
+  if (filters.value.id) params.append('id', filters.value.id);
+  if (filters.value.name) params.append('name', filters.value.name);
+  if (filters.value.phone) params.append('phone', filters.value.phone);
+  if (filters.value.status !== null && filters.value.status !== '') {
+    params.append('status', filters.value.status);
+  }
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.URL.revokeObjectURL(url);
-}
+  const query = params.toString();
+  return query ? `/api/order/export-excel/?${query}` : '/api/order/export-excel/';
+});
 
 </script>
 
@@ -219,9 +211,9 @@ async function exportToExcel() {
       <span><b>В корзинах:</b> {{ stats.in_cart }}</span>
       <span><b>Готовится:</b> {{ stats.processing }}</span>
       <span><b>Выполнено:</b> {{ stats.done }}</span>
-      <button v-if="isSuperUser && otpGood" class="btn btn-success" @click="exportToExcel">
+      <a v-if="isSuperUser && otpGood" :href="excelUrl" class="btn btn-success">
         <i class="bi bi-file-earmark-excel"></i> Выгрузить в Excel
-      </button>
+      </a>
     </div>
   </div>
 </div>
